@@ -8,6 +8,8 @@ Give a React interface the travel of a mechanical key, the snap of a phone switc
 
 [Try the gallery](https://clicky.umesh.lol/controls/) · [Explore the source](https://clicky.umesh.lol/components/silent-switch/) · [npm](https://www.npmjs.com/package/@mushe/clicky)
 
+[Watch the demo](https://x.com/mushecodes/status/2134754935749455908)
+
 ![Clicky gallery with glass, metal and silicone controls](https://raw.githubusercontent.com/21H2/clicky/main/public/screenshots/gallery.png)
 
 Upgrading from 0.3.0? Review the [removed exports](./CHANGELOG.md#040) before upgrading. To test a local build in another project, run `npm install /absolute/path/to/clicky/public/clicky.tgz` there after building.
