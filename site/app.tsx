@@ -8,7 +8,7 @@ import { Volume2, VolumeX, Menu, X } from 'lucide-react'
 import { Control, CopyButton, DownloadLink, Explore, Session, presets } from './controls'
 import Folder from './folder'
 import Bento from './bento'
-import Gallery from './gallery'
+import Gallery, { tileCount } from './gallery'
 
 const pieces = [
   ['escape', -20, 76, 16],
@@ -94,7 +94,7 @@ function Hero() {
             ))}
           </div>
           <strong className="text-neutral-800 font-medium text-sm">{presets.length}</strong> tactile
-          controls for React
+          presets for React
         </a>
       </section>
     </div>
@@ -156,7 +156,7 @@ function Header({
         <div className={'nav-links ' + (open ? 'open' : '')} onClick={() => setOpen(false)}>
           {!home && <a href={homeUrl}>Home</a>}
           <a className={!home ? 'selected' : ''} href={galleryUrl}>
-            Controls {!home && <small>{presets.length}</small>}
+            Controls {!home && <small>{tileCount}</small>}
           </a>
           <a href={docsUrl}>Docs</a>
           <DownloadLink>Download</DownloadLink>
@@ -218,7 +218,7 @@ function SoundCheck({ sound, toggle }: { sound: boolean; toggle: () => void }) {
           'eject',
           'engine-start',
           'bubble',
-          'flight',
+          'sculpted',
           'throttle',
           'flaps',
         ].map((name, i) => (
@@ -300,7 +300,7 @@ export function App({ path, files = [] }: { path: string; files?: RegistryFile[]
   useEffect(() => {
     if (!page) return
     if (offline)
-      document.title = home ? 'Clicky — Tactile controls for React' : 'Controls & Docs — Clicky'
+      document.title = home ? 'Clicky — Tactile presets for React' : 'Controls & Docs — Clicky'
     const dest = document.getElementById(page.slice(1))
     if (dest) dest.scrollIntoView()
     else if (offline) window.scrollTo(0, 0)

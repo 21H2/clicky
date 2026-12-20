@@ -151,7 +151,7 @@ export default function Bento() {
               <Title>What&rsquo;s in the pack</Title>
               <ul className="mt-6 space-y-3.5">
                 {[
-                  '60 tactile presets',
+                  '61 tactile presets',
                   'Custom colors and sizes',
                   'Optional mechanical sounds',
                   'React and TypeScript',

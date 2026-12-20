@@ -18,7 +18,7 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(new URL('../examples/react/build.html', import.meta.url).href)
-  assert.equal(await page.locator('.ck').count(), 25)
+  assert.equal(await page.locator('.ck').count(), 17)
   await page.goto(server.resolvedUrls.local[0], { waitUntil: 'networkidle' })
   await page.getByRole('slider', { name: 'Gain dial' }).press('ArrowUp')
   assert.equal(
@@ -27,6 +27,11 @@ try {
   )
   await page.getByRole('switch').click()
   assert.equal(await page.getByRole('switch').getAttribute('aria-checked'), 'true')
+  const reset = page.getByRole('button', { name: 'Reset gain' })
+  assert.equal(await reset.getAttribute('type'), 'submit')
+  await reset.press('Enter')
+  assert.equal(await page.locator('h1').innerText(), 'Gain 40%')
+  assert.equal(await reset.isDisabled(), true)
   const url = 'http://127.0.0.1:5298'
   for (let i = 0; i < 60; i++) {
     if (next.exitCode !== null) throw Error('Next server unexpectedly exited')

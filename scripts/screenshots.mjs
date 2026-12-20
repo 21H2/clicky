@@ -57,7 +57,7 @@ try {
     document.body.replaceChildren(svg)
   })
   await page.locator('svg').screenshot({ path: 'public/screenshots/logo.png', omitBackground: true })
-  await page.setViewportSize({ width: 1220, height: 890 })
+  await page.setViewportSize({ width: 1220, height: 738 })
   await visit('controls/')
   await page
     .locator('.bar')
@@ -65,12 +65,12 @@ try {
       window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - 38, behavior: 'instant' }),
     )
   await page.screenshot({ path: 'public/screenshots/gallery.png' })
-  await page.setViewportSize({ width: 1220, height: 770 })
+  await page.setViewportSize({ width: 1220, height: 638 })
   await page
-    .locator('.tile .ck-micro')
+    .locator('.tile .ck-dial')
     .evaluate((el) =>
       window.scrollTo({
-        top: el.closest('.tile').getBoundingClientRect().top + scrollY - 25,
+        top: el.closest('.tile').getBoundingClientRect().top + scrollY - 12,
         behavior: 'instant',
       }),
     )

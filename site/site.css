@@ -970,11 +970,166 @@ html {
   animation: none;
 }
 
-.preview:has(.ck-phone, .ck-ipod) {
+.preview:has(.ck-ipod) {
   min-height: 250px;
 }
 @media (max-width: 420px) {
   .preview:has(.ck-tape) {
     min-width: 220px;
   }
+}
+.tile {
+  height: 194px;
+  padding-bottom: 30px;
+}
+.tile:has(.tile-variant) {
+  padding-bottom: 50px;
+}
+.tile:has(.tile-variant) > button:last-child {
+  padding-bottom: 42px;
+}
+.tile-variant {
+  position: absolute;
+  z-index: 2;
+  max-width: calc(100% - 12px);
+  font-size: 12px;
+  bottom: 9px;
+}
+.tile-variant select {
+  max-width: 100%;
+  border-radius: 7px;
+  cursor: pointer;
+  text-transform: capitalize;
+  appearance: none;
+  background: transparent;
+  field-sizing: content;
+  padding: 4px 19px 4px 9px;
+  border: none;
+  color: #595960;
+  line-height: 18px;
+  font-size: 12px;
+}
+.tile-variant select:hover {
+  background: #f4f4f5;
+}
+.choose {
+  flex-wrap: wrap;
+}
+@media (max-width: 440px) {
+  .tile {
+    height: 203px;
+  }
+  .tile > button:last-child {
+    font-size: 11px;
+  }
+  .tile-variant select {
+    font-size: 11px;
+  }
+}
+@media (max-width: 390px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tile-variant:after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  border-bottom: 1.4px solid #666;
+  border-right: 1.4px solid #666;
+  transform: rotate(45deg);
+}
+.tile > button:last-child {
+  font-weight: 500;
+}
+
+.tile[data-component='WebButton'] {
+  container-type: inline-size;
+}
+.tile .ck-web:not([data-material='prism']) {
+  min-width: min(128px, 88%);
+  max-width: 94%;
+}
+.tile .ck-web[data-material='prism'] {
+  min-width: 0;
+  font-size: clamp(13px, calc((98cqw - var(--ck-height) * 0.92) / 7), 16px);
+}
+@container (max-width:168px) {
+  .tile .ck-web:not([data-material='prism']) .ck-web-face {
+    padding-inline: 0.74em;
+  }
+}
+.tweak input[type='text'] {
+  width: 68%;
+  cursor: text;
+  border: 1px solid #dedee3;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+.preview:has(.ck-web) {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 28px 12px 48px;
+}
+
+.preview:has([data-material='liquid-glass']) {
+  background:
+    radial-gradient(
+      ellipse 90% 52% at 3% 79%,
+      #e9fbff 12%,
+      #b5f0fc 43%,
+      #56b8ee 54%,
+      #2972ca 57%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 119% 46% at 88% 20%,
+      #f6fbff 42%,
+      #c2dffe 71%,
+      #6496f5 83%,
+      #2359cf 84%,
+      transparent 86%
+    ),
+    linear-gradient(60deg, #96eafa, #effbff 65%);
+  border-radius: 9px;
+}
+.preview:has([data-material='liquid-glass']) small {
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview:has([data-material='liquid-glass']) {
+    background-size:
+      112% 135%,
+      130% 126%,
+      100% 100%;
+    background-position: 50% 50%;
+    transition: background-position 0.85s cubic-bezier(0.2, 0.65, 0.25, 1);
+  }
+  .preview:has([data-material='liquid-glass']:is(:hover, :focus-visible)) {
+    background-position:
+      0 93%,
+      100% 12%,
+      50% 50%;
+  }
+}
+
+.preview:has([data-material='prism']) {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+.preview:has([data-material='prism']) small {
+  background: none;
+  color: #515151;
+}
+.preview:has(.ck-key[data-profile='sculpted']) {
+  background: #3e3e3e;
+  border-radius: 10px;
+}
+.preview:has(.ck-key[data-profile='sculpted']) small {
+  color: #eee;
+  background: none;
 }

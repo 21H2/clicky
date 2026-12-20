@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Dial, Fader, Toggle } from '@mushe/clicky'
+import { Dial, Fader, Toggle, WebButton } from '@mushe/clicky'
 import '@mushe/clicky/styles.css'
 
 function Mixer() {
@@ -14,6 +14,16 @@ function Mixer() {
       <p>
         Sound <Toggle size={40} label="Sound" checked={sound} onChange={enable} />
       </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          set(40)
+        }}
+      >
+        <WebButton variant="liquid-glass" type="submit" disabled={value === 40} sound={sound}>
+          Reset gain
+        </WebButton>
+      </form>
     </main>
   )
 }

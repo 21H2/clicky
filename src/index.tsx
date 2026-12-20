@@ -1,5 +1,7 @@
 'use client'
 import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
   useEffect,
   useId,
   useRef,
@@ -55,8 +57,6 @@ const surfaces = {
   shutter: ['#ff4930', ''],
   gamepad: ['#5c36c9', 'A'],
   home: ['#202023', ''],
-  micro: ['#d8351f', ''],
-  plunger: ['#242424', ''],
   horn: ['#ff491e', ''],
   pcb: ['#292929', ''],
   floppy: ['#d4cbb4', ''],
@@ -73,15 +73,12 @@ const surfaces = {
 export type PushButtonProps = PressProps & { variant: ButtonVariant }
 // The moving parts use the same local coordinate system as their fixed housings.
 // Scoped paint servers let several independently colored copies share a document.
-function Hardware({ kind }: { kind: string }) {
+function Hardware() {
   const id = 'ck' + useId().replace(/[^a-z0-9_-]/gi, '')
   const paint = (name: string) => 'url(#' + id + name + ')'
   const metal = paint('metal'),
     face = paint('face'),
-    resin = paint('resin'),
-    shaft = paint('shaft'),
-    brass = paint('brass'),
-    cap = paint('cap')
+    resin = paint('resin')
   const rivet = (x: number, y: number, r = 3.4) => (
     <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ') scale(' + r + ' ' + r + ')'}>
       <circle r="1.25" fill="#ffffff" opacity=".75" />
@@ -90,26 +87,10 @@ function Hardware({ kind }: { kind: string }) {
       <circle cy="-.4" r=".48" fill="#262626" />
     </g>
   )
-  const pin = (x: number, y: number, length = 27) => (
-    <g key={x} transform={'translate(' + x + ' ' + y + ')'}>
-      <path
-        fill={metal}
-        stroke="#5a4e3e"
-        strokeWidth=".6"
-        d={'M-5 0H5V10L3 13V' + length + 'H-2V13L-5 10Z'}
-      />
-      <path fill="#28241f" d="M-2 3h4v6h-4z" />
-      <path stroke="#fff" strokeWidth=".9" d={'M-1 13v' + (length - 14)} />
-    </g>
-  )
-  const board = kind === 'pcb'
   const colors: Record<string, string[]> = {
     metal: ['#665f57', '#eee9dc', '#a59f94', '#fffef2', '#b1aba1', '#736e67'],
     face: ['#a8a5a1', '#fdfcf3', '#dedbd6', '#928e8b', '#f0eee3'],
     resin: ['#393a3d', '#252528', '#29292c', '#16171a'],
-    shaft: ['#242426', '#6a696a', '#383739', '#29282b', '#111114'],
-    brass: ['#6c451b', '#e6be6b', '#fff1bc', '#a97935', '#e2b768', '#633e12'],
-    cap: ['var(--deep)', 'var(--c)', 'var(--hi)', 'var(--c)', 'var(--lo)', 'var(--deep)'],
   }
   return (
     <svg
@@ -145,195 +126,156 @@ function Hardware({ kind }: { kind: string }) {
           <stop offset="1" stopColor="var(--deep)" />
         </radialGradient>
       </defs>
-      {board || kind === 'plunger' ? (
-        <>
-          {[0, 180].map((a) => (
-            <g key={a} transform={'rotate(' + a + ' 60 60)'}>
-              {[29, 79].map((y) => (
-                <g key={y}>
-                  <rect x="2" y={y} width="23" height="12" rx="2" fill={metal} stroke="#726f69" />
-                  <rect x="3" y={y + 1} width="18" height="10" fill={paint('lip')} />
-                </g>
-              ))}
+      {[0, 180].map((a) => (
+        <g key={a} transform={'rotate(' + a + ' 60 60)'}>
+          {[29, 79].map((y) => (
+            <g key={y}>
+              <rect x="2" y={y} width="23" height="12" rx="2" fill={metal} stroke="#726f69" />
+              <rect x="3" y={y + 1} width="18" height="10" fill={paint('lip')} />
             </g>
           ))}
-          <rect x="15" y="16" width="90" height="91" rx="10" fill="#19191b" />
-          <rect x="16" y="14" width="88" height="87" rx="9" fill={resin} stroke="#404042" />
-          <path
-            d="M27 16H93L103 26V89L93 99H27L17 89V26Z"
-            fill={face}
-            stroke="#89877f"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M24 27L30 20H90L99 29M18 64V52M102 64V52"
-            stroke="white"
-            opacity=".76"
-            strokeWidth="2.2"
-            fill="none"
-          />
-          {[21, 84].map((y) => (
-            <rect key={y} x="50" y={y} width="20" height="10" rx="2" fill={metal} stroke="#8b8780" />
-          ))}
-          {rivet(31, 29, 5)}
-          {rivet(89, 29, 5)}
-          {rivet(31, 87, 5)}
-          {rivet(89, 87, 5)}
-          <circle cx="60" cy="59" r="30" fill={metal} stroke="#f6f5f2" strokeWidth="1.5" />
-          <circle cx="60" cy="58" r="27.5" fill="#141416" />
-          <g className="ck-actuator">
-            {board ? (
-              <>
-                <circle cx="60" cy="57" r="25" fill="var(--deep)" />
-                <circle cx="60" cy="54" r="24" fill={paint('key')} stroke="#29292b" />
-                <circle cx="60" cy="54" r="21" fill="var(--c)" stroke="#ffffff" strokeOpacity=".12" />
-                <circle cx="60" cy="54" r="20" fill={paint('lip')} opacity=".43" />
-                <path
-                  d="M42 40A23 23 0 0 1 74 36"
-                  fill="none"
-                  stroke="#fff"
-                  strokeOpacity=".34"
-                  strokeWidth="1.8"
-                />
-              </>
-            ) : (
-              <>
-                <rect x="39" y="36" width="42" height="45" rx="8" fill="#101012" />
-                <rect x="40" y="32" width="40" height="41" rx="7" fill={paint('key')} />
-                <rect x="43" y="35" width="34" height="34" rx="4" fill="var(--c)" />
-                {[48, 54, 60, 66, 72].map((x) => (
-                  <path key={x} d={'M' + x + ' 40v23'} stroke={paint('lip')} strokeWidth="3" />
-                ))}
-              </>
-            )}
-          </g>
-        </>
-      ) : kind === 'micro' ? (
-        <>
-          {pin(22, 80, 28)}
-          {pin(60, 80, 28)}
-          {pin(98, 80, 28)}
-          <rect x="5" y="36" width="110" height="54" rx="6" fill="#121214" />
-          <rect x="5" y="32" width="110" height="53" rx="6" fill={resin} stroke="#464649" />
-          <rect
-            x="10"
-            y="37"
-            width="100"
-            height="43"
-            rx="3"
-            stroke="#171719"
-            strokeWidth="2"
-            fill="none"
-          />
-          <path
-            d="M12 38h96M39 55h7l17-8m-17 9h28m-35 10h35"
-            stroke="#929295"
-            fill="none"
-            strokeWidth="1.5"
-            opacity=".52"
-          />
-          {[24, 96].map((x) => (
-            <g key={x}>
-              <circle cx={x} cy="60" r="10" fill="#0a0a0d" stroke="#4c4d50" />
-              <circle cx={x} cy="60" r="7" fill={shaft} />
-              <circle cx={x} cy="60" r="4" fill="#09090a" />
-            </g>
-          ))}
-          <path d="M12 32V22h12v10" fill={shaft} />
-          <rect className="ck-contact" x="39" y="19" width="14" height="14" rx="3" fill={cap} />
-          <g className="ck-leaf">
-            <rect
-              x="14"
-              y="23"
-              width="97"
-              height="7"
-              rx="2"
-              fill={face}
-              stroke="#696867"
-              transform="rotate(-9 14 26)"
-            />
-            <path d="M16 24L109 9" stroke="#fff" strokeWidth="1.5" />
-          </g>
-        </>
-      ) : kind === 'slide' ? (
-        <>
-          {[24, 60, 96].map((x) => pin(x, 78, 20))}
-          <rect x="4" y="31" width="112" height="57" rx="5" fill="#191a1d" />
-          <rect x="4" y="29" width="112" height="53" rx="5" fill={face} stroke="#827e74" />
-          <rect x="7" y="31" width="106" height="48" rx="4" fill={paint('lip')} opacity=".55" />
-          {rivet(15, 55, 4.5)}
-          {rivet(105, 55, 4.5)}
-          <rect
-            x="23"
-            y="39"
-            width="74"
-            height="33"
-            rx="4"
-            stroke="#f3f3ed"
-            strokeWidth="2"
-            fill="#141416"
-          />
-          <rect x="26" y="43" width="68" height="25" rx="3" fill={brass} opacity=".56" />
-          <g className="ck-actuator">
-            <rect x="47" y="37" width="26" height="37" rx="4" fill="#0a0a0b" />
-            <rect x="48" y="34" width="24" height="34" rx="4" fill="var(--c)" stroke="#303034" />
-            {[39, 45, 51, 57, 63].map((y) => (
-              <rect key={y} x="50" y={y} width="20" height="5" rx="1.3" fill={paint('lip')} />
-            ))}
-          </g>
-        </>
-      ) : (
-        <>
-          <path
-            d="M19 18H101V102H19Z"
-            fill={resin}
-            stroke="#111"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path d="M22 20h76v78H22Z" stroke="#999" strokeWidth="1" fill="none" />
-          {rivet(29, 28, 4)}
-          {rivet(91, 28, 4)}
-          {rivet(29, 92, 4)}
-          {rivet(91, 92, 4)}
-          <circle cx="60" cy="60" r="38" fill={metal} stroke="#161617" />
-          <path
-            d="M24 60L42 29H78L96 60L78 91H42Z"
-            fill={kind === 'pull' ? brass : face}
-            stroke="#7e7869"
-            strokeWidth="2"
-          />
-          <circle cx="60" cy="60" r="26" fill={shaft} stroke="#fff7e6" strokeWidth="2" />
-          <circle cx="60" cy="60" r="21" fill="#111114" stroke={metal} strokeWidth="4" />
-          {kind === 'pull' ? (
-            <g className="ck-actuator">
-              <circle cx="60" cy="59" r="30" fill={paint('key')} stroke="#171719" strokeWidth="2" />
-              <circle cx="60" cy="56" r="25" fill="var(--c)" stroke="#ffffff" strokeOpacity=".2" />
-              <circle cx="60" cy="56" r="16" fill={brass} />
-              <circle cx="60" cy="56" r="11" fill={paint('key')} />
-            </g>
-          ) : (
-            <>
-              <path className="ck-arm" d="M51 60V30H69V60Z" fill={metal} stroke="#332c26" />
-              <g className="ck-actuator">
-                <circle cx="60" cy="60" r="16" fill="var(--deep)" />
-                <circle cx="60" cy="57" r="15" fill={paint('key')} />
-                <path
-                  d="M49 52Q54 42 65 46"
-                  stroke="#fff"
-                  strokeOpacity=".58"
-                  strokeWidth="2.3"
-                  fill="none"
-                />
-              </g>
-            </>
-          )}
-        </>
-      )}
+        </g>
+      ))}
+      <rect x="15" y="16" width="90" height="91" rx="10" fill="#19191b" />
+      <rect x="16" y="14" width="88" height="87" rx="9" fill={resin} stroke="#404042" />
+      <path d="M27 16H93L103 26V89L93 99H27L17 89V26Z" fill={face} stroke="#89877f" strokeWidth="1.4" />
+      <path
+        d="M24 27L30 20H90L99 29M18 64V52M102 64V52"
+        stroke="white"
+        opacity=".76"
+        strokeWidth="2.2"
+        fill="none"
+      />
+      {[21, 84].map((y) => (
+        <rect key={y} x="50" y={y} width="20" height="10" rx="2" fill={metal} stroke="#8b8780" />
+      ))}
+      {rivet(31, 29, 5)}
+      {rivet(89, 29, 5)}
+      {rivet(31, 87, 5)}
+      {rivet(89, 87, 5)}
+      <circle cx="60" cy="59" r="30" fill={metal} stroke="#f6f5f2" strokeWidth="1.5" />
+      <circle cx="60" cy="58" r="27.5" fill="#141416" />
+      <g className="ck-actuator">
+        <circle cx="60" cy="57" r="25" fill="var(--deep)" />
+        <circle cx="60" cy="54" r="24" fill={paint('key')} stroke="#29292b" />
+        <circle cx="60" cy="54" r="21" fill="var(--c)" stroke="#ffffff" strokeOpacity=".12" />
+        <circle cx="60" cy="54" r="20" fill={paint('lip')} opacity=".43" />
+        <path
+          d="M42 40A23 23 0 0 1 74 36"
+          fill="none"
+          stroke="#fff"
+          strokeOpacity=".34"
+          strokeWidth="1.8"
+        />
+      </g>
     </svg>
   )
 }
-function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfaces }) {
+// Both parts share a 642 × 630 drawing grid. Move the crown independently of the skirt.
+function SculptedKey({ children }: { children: ReactNode }) {
+  const id = 'cap' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const url = (part: string) => 'url(#' + id + part + ')'
+  return (
+    <>
+      <svg viewBox="0 0 642 630" aria-hidden="true" className="ck-skirt">
+        <defs>
+          <linearGradient id={id + 'north'} x1="0" x2="1" y1="0" y2="0">
+            <stop stopColor="var(--c)" stopOpacity=".48" />
+            <stop offset=".23" stopColor="var(--c)" stopOpacity=".46" />
+            <stop offset=".84" stopColor="var(--c)" stopOpacity=".79" />
+            <stop offset="1" stopColor="var(--c)" stopOpacity=".84" />
+          </linearGradient>
+          <linearGradient id={id + 'west'} x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="var(--c)" stopOpacity=".47" />
+            <stop offset=".24" stopColor="var(--c)" stopOpacity=".48" />
+            <stop offset=".87" stopColor="var(--c)" stopOpacity=".86" />
+          </linearGradient>
+          <linearGradient id={id + 'south'}>
+            <stop stopColor="var(--hi)" />
+            <stop offset=".7" stopColor="var(--c)" />
+            <stop offset="1" stopColor="var(--c)" stopOpacity=".95" />
+          </linearGradient>
+          <linearGradient id={id + 'top'} x2=".88" y2="1">
+            <stop stopColor="color-mix(in srgb,var(--c),white 14%)" />
+            <stop offset=".48" stopColor="color-mix(in srgb,var(--c),black 2%)" />
+            <stop offset="1" stopColor="color-mix(in srgb,var(--c),black 9%)" />
+          </linearGradient>
+          <filter
+            id={id + 'soft'}
+            x="-40%"
+            y="-40%"
+            width="180%"
+            height="180%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feGaussianBlur stdDeviation="11" />
+          </filter>
+          <filter
+            id={id + 'lift'}
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feDropShadow dx="1" dy="1" stdDeviation="6" floodColor="#191817" floodOpacity=".16" />
+          </filter>
+        </defs>
+        <rect width="642" height="630" fill="var(--c)" />
+        <g filter={url('soft')}>
+          <path d="M-55 -52H695L320 327Z" fill="#000" />
+          <path d="M-55 -52H695L320 327Z" fill={url('north')} />
+          <path d="M-55 -52L320 327 -55 697Z" fill="#000" />
+          <path d="M-55 -52L320 327 -55 697Z" fill={url('west')} />
+          <path d="M-55 697L320 327 695 697Z" fill="#000" />
+          <path d="M-55 697L320 327 695 697Z" fill={url('south')} />
+          <path d="M490 460 695 652" stroke="white" strokeOpacity=".25" strokeWidth="40" />
+        </g>
+      </svg>
+      <span className="ck-top">
+        <svg viewBox="0 0 642 630" aria-hidden="true">
+          <rect
+            x="100"
+            y="89"
+            width="435"
+            height="418"
+            rx="22"
+            fill={url('top')}
+            stroke="white"
+            strokeOpacity=".32"
+            strokeWidth="2"
+            filter={url('lift')}
+          />
+          <path
+            d="M100 475V112Q100 89 123 89H500"
+            fill="none"
+            stroke="#242424"
+            strokeOpacity=".13"
+            strokeWidth="2"
+          />
+          {children === 'D' && (
+            <path
+              fillRule="evenodd"
+              fill="#373737"
+              d="M157 145H204C246 145 269 171 269 213.5S246 282 204 282H157ZM182 166V261H203C231 261 245 245 245 213.5S231 166 203 166Z"
+            />
+          )}
+        </svg>
+        {children !== 'D' && <span>{children}</span>}
+      </span>
+    </>
+  )
+}
+
+function Press({
+  props: p,
+  kind,
+  sculpted = false,
+}: {
+  props: PressProps
+  kind: keyof typeof surfaces
+  sculpted?: boolean
+}) {
   const [pressed, setPressed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -351,8 +293,7 @@ function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfa
     if (!active.current) return
     active.current = false
     if (!p.sound || p.disabled) return
-    if (['micro', 'plunger', 'pcb', 'call', 'hangup'].includes(kind))
-      play('lift', kind === 'micro' ? 1.74 : 1.06, 0.65)
+    if (['pcb', 'call', 'hangup'].includes(kind)) play('lift', 1.06, 0.65)
     else if (['horn', 'floppy', 'doorbell', 'crt'].includes(kind))
       play('spring', kind === 'crt' ? 0.77 : 1.14, 0.73)
     else if (kind === 'arcade' || kind === 'emergency' || kind === 'transport' || kind === 'ignition')
@@ -366,10 +307,11 @@ function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfa
   return (
     <button
       type="button"
-      {...base(p, 'ck-' + kind, surfaces[kind][0])}
+      {...base(p, 'ck-' + kind, sculpted ? '#dedede' : surfaces[kind][0])}
       disabled={p.disabled}
       data-pulse={pressed}
       data-travel={p.travel}
+      data-profile={sculpted ? 'sculpted' : undefined}
       onPointerDown={(e) => {
         if (e.button === 0 && e.isPrimary) down()
       }}
@@ -394,9 +336,11 @@ function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfa
         p.onPress?.()
       }}
     >
-      {['micro', 'pcb', 'plunger'].includes(kind) ? (
+      {sculpted ? (
+        <SculptedKey>{p.children ?? 'D'}</SculptedKey>
+      ) : kind === 'pcb' ? (
         <>
-          <Hardware kind={kind} />
+          <Hardware />
           {p.children && <span className="ck-caption">{p.children}</span>}
         </>
       ) : (
@@ -431,8 +375,9 @@ function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfa
     </button>
   )
 }
-export function Keycap(p: PressProps) {
-  return <Press props={p} kind="key" />
+export type KeycapProps = PressProps & { variant?: 'classic' | 'sculpted' }
+export function Keycap(p: KeycapProps) {
+  return <Press props={p} kind="key" sculpted={p.variant === 'sculpted'} />
 }
 export function ArcadeButton(p: PressProps) {
   return <Press props={p} kind="arcade" />
@@ -445,7 +390,7 @@ function Switch({
   kind = 'toggle',
 }: {
   props: SwitchProps
-  kind?: 'rocker' | 'toggle' | 'silent' | 'flight' | 'latch' | 'turbo' | 'pull' | 'hazard'
+  kind?: 'rocker' | 'toggle' | 'silent' | 'latch' | 'hazard'
 }) {
   const start = useRef<number | null>(null)
   const dragged = useRef(false)
@@ -453,10 +398,7 @@ function Switch({
     toggle: '#42dc68',
     rocker: '#ff541c',
     silent: '#ff600d',
-    flight: '#ff3621',
     latch: '#58fa83',
-    turbo: '#65ec44',
-    pull: '#26262a',
     hazard: '#fe3a24',
   }
   const [on, setOn] = useState(p.defaultChecked ?? false)
@@ -475,20 +417,14 @@ function Switch({
       disabled={p.disabled}
       {...base(p, 'ck-' + kind, colors[kind])}
       onPointerDown={(e) => {
-        if (
-          (kind !== 'silent' && kind !== 'flight' && kind !== 'pull') ||
-          !e.isPrimary ||
-          e.button !== 0 ||
-          p.disabled
-        )
-          return
+        if (kind !== 'silent' || !e.isPrimary || e.button !== 0 || p.disabled) return
         e.currentTarget.setPointerCapture(e.pointerId)
-        start.current = kind === 'silent' ? e.clientX : -e.clientY
+        start.current = e.clientX
         dragged.current = false
       }}
       onPointerUp={(e) => {
         if (start.current === null || !e.isPrimary) return
-        const dx = (kind === 'silent' ? e.clientX : -e.clientY) - start.current
+        const dx = e.clientX - start.current
         dragged.current = Math.abs(dx) > 5
         if (dragged.current) commit(dx > 0)
         start.current = null
@@ -504,7 +440,7 @@ function Switch({
         dragged.current = false
       }}
     >
-      {kind === 'pull' ? <Hardware kind={kind} /> : <span className="ck-top" />}
+      <span className="ck-top" />
     </button>
   )
 }
@@ -518,28 +454,14 @@ export function Toggle(p: SwitchProps) {
 export function SilentSwitch(p: SwitchProps) {
   return <Switch props={p} kind="silent" />
 }
-export function FlightSwitch(p: SwitchProps) {
-  return <Switch props={p} kind="flight" />
-}
 
 export function Latch(p: SwitchProps) {
   return <Switch props={p} kind="latch" />
 }
 
-export function TurboSwitch(p: SwitchProps) {
-  return <Switch props={p} kind="turbo" />
-}
 export function HazardSwitch(p: SwitchProps) {
   return <Switch props={p} kind="hazard" />
 }
-export function PullSwitch(p: SwitchProps) {
-  return <Switch props={p} kind="pull" />
-}
-export type MicroSwitchProps = PressProps & { variant?: 'micro' | 'plunger' }
-export function MicroSwitch(p: MicroSwitchProps) {
-  return <Press props={p} kind={p.variant ?? 'micro'} />
-}
-
 export type DialProps = RangeProps & { variant?: 'studio' | 'fan' | 'radio' | 'volume' }
 const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)))
 function Range({
@@ -721,31 +643,6 @@ export function HoldPower(p: HoldPowerProps) {
         <span aria-hidden="true">⏻</span>
       </span>
     </button>
-  )
-}
-
-export type PhonePadProps = ControlProps & { onPress?: (key: string) => void }
-export function PhonePad(p: PhonePadProps) {
-  return (
-    <span {...base(p, 'ck-phone', '#313849')} role="group">
-      {['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', '', '+', ''].map((text, i) => {
-        const key = '123456789*0#'[i]
-        return (
-          <button
-            type="button"
-            key={key}
-            disabled={p.disabled}
-            onClick={() => {
-              if (p.sound) play('phone', 0.79 + i * 0.037)
-              p.onPress?.(key)
-            }}
-          >
-            {key}
-            <small>{text}</small>
-          </button>
-        )
-      })}
-    </span>
   )
 }
 
@@ -957,113 +854,236 @@ export function ClickWheel(p: ClickWheelProps) {
   )
 }
 
-function Selector({ p, kind }: { p: RangeProps; kind: 'lever' | 'slide' | 'three' }) {
-  const [state, set] = useState(p.defaultValue ?? 50)
-  const snap = (v: number) => Math.max(0, Math.min(100, Math.round(v / 50) * 50))
-  const position = snap(p.value ?? state)
-  const active = useRef<number | null>(null)
-  function change(v: number) {
-    const next = snap(v)
-    if (next === position || p.disabled) return
-    if (p.sound) play(kind, 0.83 + next * 0.003)
-    set(next)
-    p.onChange?.(next)
-  }
-  function point(e: PointerEvent<HTMLSpanElement>) {
-    if (e.pointerId !== active.current) return
-    const b = e.currentTarget.getBoundingClientRect()
-    const t = kind === 'lever' ? (b.bottom - e.clientY) / b.height : (e.clientX - b.left) / b.width
-    change((t - 0.16) * 147)
-  }
-  return (
-    <span
-      {...base(p, 'ck-' + kind, kind === 'lever' ? '#e63920' : kind === 'three' ? '#bc1917' : '#262526')}
-      role="slider"
-      aria-orientation={kind === 'lever' ? 'vertical' : 'horizontal'}
-      tabIndex={p.disabled ? -1 : 0}
-      aria-disabled={p.disabled}
-      aria-valuenow={position}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuetext={['I', 'Off', 'II'][position / 50]}
-      data-position={position}
-      onPointerDown={(e) => {
-        if (e.button !== 0 || !e.isPrimary || p.disabled) return
-        active.current = e.pointerId
-        e.currentTarget.setPointerCapture(e.pointerId)
-        point(e)
-      }}
-      onPointerMove={point}
-      onLostPointerCapture={() => {
-        active.current = null
-      }}
-      onKeyDown={(e) => {
-        const keys: Record<string, number> = {
-          Home: 0,
-          End: 100,
-          ArrowUp: position + 50,
-          ArrowRight: position + 50,
-          ArrowDown: position - 50,
-          ArrowLeft: position - 50,
-          PageUp: 100,
-          PageDown: 0,
-          ' ': position === 100 ? 0 : position + 50,
-        }
-        if (Object.hasOwn(keys, e.key)) {
-          e.preventDefault()
-          change(keys[e.key])
-        }
-      }}
-    >
-      {kind === 'three' ? (
-        <span className="ck-top">
-          <span aria-hidden="true">I　0　II</span>
-        </span>
-      ) : (
-        <Hardware kind={kind} />
-      )}
-    </span>
-  )
-}
-export function SlideSwitch(p: RangeProps) {
-  return <Selector p={p} kind="slide" />
-}
-export function LeverSwitch(p: RangeProps) {
-  return <Selector p={p} kind="lever" />
-}
-export function ThreeWayRocker(p: RangeProps) {
-  return <Selector p={p} kind="three" />
+export const webButtonColors = {
+  prism: '#393939',
+  trace: '#181922',
+  'liquid-glass': '#86bfea',
+  magnetic: '#3457f8',
+  aqua: '#40b2fc',
+  graphite: '#303036',
+  chrome: '#c2c9d3',
+  jelly: '#fa568c',
+  console: '#ece9e0',
+  candy: '#ffab0a',
+} as const
+
+export type WebButtonProps = ComponentPropsWithoutRef<'button'> & {
+  variant?: keyof typeof webButtonColors
+  size?: number | string
+  sound?: boolean
 }
 
-export type DPadProps = ControlProps & {
-  onPress?: (direction: 'up' | 'right' | 'down' | 'left') => void
-}
-export function DPad(p: DPadProps) {
+export const WebButton = forwardRef<HTMLButtonElement, WebButtonProps>(function WebButton(
+  {
+    variant = 'liquid-glass',
+    type = 'button',
+    color,
+    size = 44,
+    sound,
+    children,
+    className,
+    style,
+    onClick,
+    onKeyDown,
+    onKeyUp,
+    onBlur,
+    onPointerMove,
+    onPointerEnter,
+    onFocus,
+    onPointerLeave,
+    ...props
+  },
+  ref,
+) {
+  const [held, setHeld] = useState(false)
+  const face = useRef<HTMLSpanElement>(null)
+  const wave = useRef<HTMLSpanElement>(null)
+  const motion = () =>
+    typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  function track(e: PointerEvent<HTMLButtonElement>) {
+    if (
+      e.pointerType === 'touch' ||
+      e.currentTarget.disabled ||
+      !['prism', 'liquid-glass', 'magnetic', 'graphite', 'chrome'].includes(variant) ||
+      !motion()
+    )
+      return
+    const box = e.currentTarget.getBoundingClientRect()
+    // Keep the hit target still while its reflections and label follow the pointer.
+    const x = (e.clientX - box.left) / box.width
+    const y = (e.clientY - box.top) / box.height
+    const style = e.currentTarget.style
+    style.setProperty('--ck-x', x * 100 + '%')
+    style.setProperty('--ck-y', y * 100 + '%')
+    if (variant === 'magnetic' || variant === 'liquid-glass') {
+      const force = variant === 'magnetic' ? 10 : 4
+      style.setProperty('--ck-dx', (x - 0.5) * force + 'px')
+      style.setProperty('--ck-dy', (y - 0.5) * force + 'px')
+    }
+  }
+  function animateAccent() {
+    if (props.disabled || !motion()) return
+    const accent = face.current?.querySelector('.ck-web-accent')
+    if (!accent?.animate) return
+    if (variant === 'trace') {
+      accent.getAnimations().forEach((a) => a.cancel())
+      accent.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], {
+        duration: 890,
+        easing: 'ease-in-out',
+      })
+    }
+    if (variant === 'prism') {
+      // Travel once around the diffuser, with a small overlap between adjacent lights.
+      Array.from(accent.children).forEach((light, index) => {
+        light.getAnimations().forEach((a) => a.cancel())
+        light.animate([{ opacity: 0.76 }, { opacity: 1, offset: 0.32 }, { opacity: 0.76 }], {
+          duration: 530,
+          delay: index * 44,
+          easing: 'ease-in-out',
+        })
+      })
+    }
+  }
+  function release() {
+    if (!motion() || !face.current?.animate) return
+    if (variant === 'trace' || variant === 'prism') {
+      animateAccent()
+      face.current.animate(
+        [{ scale: variant === 'trace' ? '.94' : '.978' }, { scale: '1.007' }, { scale: '1' }],
+        { duration: 240, easing: 'ease-out' },
+      )
+      return
+    }
+    const bounce = variant === 'jelly' || variant === 'candy'
+    const fluid = variant === 'liquid-glass' || variant === 'aqua'
+    const squash = bounce ? '1.065 .83' : fluid ? '1.04 .89' : '.985 .96'
+    const rebound = bounce ? '.95 1.12' : fluid ? '.98 1.06' : '1.01 1.02'
+    face.current.animate(
+      [
+        { scale: squash },
+        { scale: rebound, offset: 0.38 },
+        { scale: bounce ? '1.02 .96' : '1', offset: 0.7 },
+        { scale: '1' },
+      ],
+      { duration: bounce ? 440 : fluid ? 360 : 210, easing: 'ease-out' },
+    )
+  }
+  const voice = {
+    prism: 'key',
+    trace: 'dial',
+    'liquid-glass': 'sensor',
+    magnetic: 'stick',
+    aqua: 'gel',
+    graphite: 'plunger',
+    chrome: 'eject',
+    jelly: 'pop',
+    console: 'micro',
+    candy: 'arcade',
+  } as const
   return (
-    <span role="group" {...base(p, 'ck-dpad', '#35353a')}>
-      {(['up', 'right', 'down', 'left'] as const).map((d, i) => (
-        <button
-          key={d}
-          type="button"
-          aria-label={d}
-          disabled={p.disabled}
-          onKeyDown={(e) => {
-            const index = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key)
-            if (index !== -1) {
-              e.preventDefault()
-              const target = e.currentTarget.parentElement!.querySelectorAll('button')[index]
-              target.focus()
-              target.click()
-            }
-          }}
-          onClick={() => {
-            if (p.sound) play('dpad', 0.86 + i * 0.09)
-            p.onPress?.(d)
-          }}
-        >
-          <span aria-hidden="true">{['▲', '▶', '▼', '◀'][i]}</span>
-        </button>
-      ))}
-    </span>
+    <button
+      {...props}
+      ref={ref}
+      type={type}
+      className={['ck', 'ck-web', className].filter(Boolean).join(' ')}
+      style={
+        {
+          '--ck-color': color ?? webButtonColors[variant],
+          '--ck-height': typeof size === 'number' ? size + 'px' : size,
+          ...style,
+        } as CSSProperties
+      }
+      data-material={variant}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e)
+        if (!e.defaultPrevented && e.pointerType === 'mouse') animateAccent()
+      }}
+      onFocus={(e) => {
+        onFocus?.(e)
+        if (!e.defaultPrevented && e.currentTarget.matches(':focus-visible')) animateAccent()
+      }}
+      data-held={held && !props.disabled}
+      onPointerMove={(e) => {
+        onPointerMove?.(e)
+        if (!e.defaultPrevented) track(e)
+      }}
+      onPointerLeave={(e) => {
+        for (const name of ['--ck-x', '--ck-y', '--ck-dx', '--ck-dy'])
+          e.currentTarget.style.removeProperty(name)
+        onPointerLeave?.(e)
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e)
+        if (!e.defaultPrevented && (e.key === ' ' || e.key === 'Enter')) setHeld(true)
+      }}
+      onKeyUp={(e) => {
+        if (e.key === ' ' || e.key === 'Enter') setHeld(false)
+        onKeyUp?.(e)
+      }}
+      onBlur={(e) => {
+        setHeld(false)
+        onBlur?.(e)
+      }}
+      onClick={(e) => {
+        release()
+        const ring = wave.current
+        if (ring?.animate && motion()) {
+          const box = e.currentTarget.getBoundingClientRect()
+          ring.style.left = e.detail ? e.clientX - box.left + 'px' : '50%'
+          ring.style.top = e.detail ? e.clientY - box.top + 'px' : '50%'
+          ring.animate(
+            [
+              { transform: 'translate(-50%, -50%) scale(.03)', opacity: 1 },
+              { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 },
+            ],
+            { duration: 650, easing: 'cubic-bezier(.17,.63,.35,1)' },
+          )
+        }
+        if (sound) play(voice[variant], 1, 0.74)
+        onClick?.(e)
+      }}
+    >
+      <span className="ck-web-face" ref={face}>
+        {variant === 'prism' && (
+          <svg
+            className="ck-web-accent"
+            aria-hidden="true"
+            viewBox="0 0 824 324"
+            preserveAspectRatio="none"
+          >
+            <ellipse cx="149" cy="30" rx="137" ry="28" fill="#8e6bff" />
+            <ellipse cx="391" cy="26" rx="177" ry="30" fill="#e874f5" />
+            <ellipse cx="647" cy="33" rx="159" ry="32" fill="#8aabff" />
+            <ellipse cx="787" cy="145" rx="37" ry="111" fill="#46efe3" />
+            <ellipse cx="722" cy="279" rx="98" ry="35" fill="#acff82" />
+            <ellipse cx="540" cy="298" rx="158" ry="28" fill="#ffd551" />
+            <ellipse cx="294" cy="297" rx="158" ry="30" fill="#ff9877" />
+            <ellipse cx="104" cy="282" rx="102" ry="37" fill="#ff797f" />
+            <ellipse cx="32" cy="144" rx="29" ry="111" fill="#8590ff" />
+          </svg>
+        )}
+
+        {(variant === 'liquid-glass' || variant === 'aqua') && (
+          <span className="ck-web-wave" aria-hidden="true" ref={wave} />
+        )}
+        <span className="ck-web-label">{children}</span>
+        {variant === 'trace' && <span className="ck-web-accent" aria-hidden="true" />}
+        {variant === 'magnetic' && (
+          <svg
+            aria-hidden="true"
+            width="1.05em"
+            height="1.05em"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.55"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 13 13 3M4 3h9v9" />
+          </svg>
+        )}
+      </span>
+    </button>
   )
-}
+})

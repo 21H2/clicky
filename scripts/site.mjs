@@ -29,13 +29,13 @@ const pages = [
     path: '/',
     title: 'Clicky — Tactile React components with mechanical sound',
     description:
-      'Try 60 tactile React controls, from mechanical keys to rotary dials. Customize colors and size, copy TypeScript source or install with npm and shadcn.',
+      'Try 61 presets for 17 tactile React components, from web buttons to rotary dials. Customize colors and size, copy TypeScript source or install with npm and shadcn.',
   },
   {
     path: '/controls/',
     title: 'React control gallery and installation guide | Clicky',
     description:
-      'Browse 60 interactive buttons, switches, dials, faders and aircraft levers. Preview the sounds, customize a React example and copy the code for your app.',
+      'Browse 17 interactive React components and 61 presets, from buttons to aircraft levers. Preview the sounds, customize a React example and copy the code for your app.',
   },
   ...catalog.map((c) => ({
     ...c,
@@ -177,7 +177,7 @@ write(
             {
               key: 'Content-Security-Policy',
               value:
-                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
             },
           ],
         },

@@ -1,5 +1,7 @@
 import { useRef, createContext, useContext, useState, type ReactNode } from 'react'
 import {
+  WebButton,
+  webButtonColors,
   PushButton,
   Keycap,
   ArcadeButton,
@@ -8,22 +10,13 @@ import {
   Dial,
   Fader,
   SilentSwitch,
-  FlightSwitch,
   Throttle,
   Flaps,
   Latch,
   HoldPower,
   ClickWheel,
-  PhonePad,
   PointStick,
   Cassette,
-  MicroSwitch,
-  LeverSwitch,
-  SlideSwitch,
-  ThreeWayRocker,
-  PullSwitch,
-  DPad,
-  TurboSwitch,
   HazardSwitch,
 } from '../src'
 import { Check, Copy, ArrowUpRight, Download } from 'lucide-react'
@@ -40,7 +33,36 @@ export const componentUrl = (slug: string) =>
 export const archive = __ARCHIVE__
 export const command = 'npm i @mushe/clicky'
 export const Session = createContext({ sound: true, hit: () => {} })
+const webPresets = [
+  {
+    name: 'prism',
+    text: '+ Add to cart',
+    tags: 'prism pixel retro rgb illuminated add to cart shop buy',
+  },
+  { name: 'trace', text: 'Deploy', tags: 'light border trace black deploy' },
+  {
+    name: 'liquid-glass',
+    text: 'Continue',
+    tags: 'translucent clear liquid glass apple ios blur lens continue',
+  },
+  { name: 'graphite', text: 'Get started', tags: 'black dark matte rounded get started' },
+  { name: 'magnetic', text: 'Explore', tags: 'magnetic blue arrow motion explore' },
+  { name: 'chrome', text: 'Download', tags: 'y2k brushed silver metal chrome download' },
+  { name: 'aqua', text: 'Sign in', tags: 'frutiger aero apple blue gel glass pill sign in' },
+  { name: 'jelly', text: 'Subscribe', tags: 'pink jelly soft gummy subscribe' },
+  { name: 'console', text: 'Connect', tags: 'industrial led mechanical cream connect' },
+  { name: 'candy', text: 'Play now', tags: 'game honey orange yellow arcade play now' },
+] as const
 export const presets = [
+  ...webPresets.map((p) => ({ ...p, type: 'WebButton' as const, color: webButtonColors[p.name] })),
+  {
+    name: 'sculpted',
+    type: 'Keycap',
+    variant: 'sculpted',
+    key: 'D',
+    color: '#dedede',
+    tags: 'd key ivory white mechanical keyboard bevel vintage',
+  },
   { name: 'escape', type: 'Keycap', key: 'esc', color: '#ff5b23' },
   { name: 'cherry', type: 'ArcadeButton', color: '#ff3020' },
   { name: 'standby', type: 'PushButton', variant: 'power', color: '#41ffc7', key: '' },
@@ -55,14 +77,7 @@ export const presets = [
     tags: 'macbook pro touch id fingerprint laptop',
   },
   { name: 'throttle', type: 'Throttle', color: '#ffad17', tags: 'airplane lever cockpit aircraft' },
-  {
-    name: 'flight',
-    type: 'FlightSwitch',
-    color: '#f03721',
-    tags: 'airplane lever cockpit toggle aircraft',
-  },
   { name: 'click-wheel', type: 'ClickWheel', color: '#fafaf8', tags: 'ipod classic music player' },
-  { name: 'phone-pad', type: 'PhonePad', color: '#343b50', tags: 'nokia 3310 phone keypad mobile dial' },
   {
     name: 'point-stick',
     type: 'PointStick',
@@ -85,27 +100,7 @@ export const presets = [
   { name: 'record', type: 'Latch', color: '#ff3929', tags: 'led red latching' },
   { name: 'ready', type: 'Latch', color: '#6eff57', tags: 'led green latching' },
   { name: 'caution', type: 'Latch', color: '#ffac18', tags: 'led amber latching' },
-  {
-    name: 'limit-switch',
-    type: 'MicroSwitch',
-    color: '#c2351e',
-    tags: 'mechanical microswitch hinged leaf',
-    variant: 'micro',
-  },
-  { name: 'metal-lever', type: 'LeverSwitch', color: '#f03920', tags: 'toggle panel selector' },
-  { name: 'slide-switch', type: 'SlideSwitch', color: '#252629', tags: 'selector miniature spdt' },
-  { name: 'three-way', type: 'ThreeWayRocker', color: '#dc2017', tags: 'rocker I 0 II selector' },
-  { name: 'pull-knob', type: 'PullSwitch', color: '#232427', tags: 'dashboard vintage knob' },
-  { name: 'd-pad', type: 'DPad', color: '#333336', tags: 'gamepad console retro' },
-  { name: 'turbo', type: 'TurboSwitch', color: '#7aef38', tags: 'pc retro computer' },
   { name: 'hazard', type: 'HazardSwitch', color: '#df3528', tags: 'car dashboard emergency' },
-  {
-    name: 'plunger',
-    type: 'MicroSwitch',
-    color: '#232323',
-    variant: 'plunger',
-    tags: 'momentary pcb tactile',
-  },
   {
     name: 'horn',
     type: 'PushButton',
@@ -218,12 +213,14 @@ export function Control({
   color,
   onValue,
   silent = false,
+  text,
 }: {
   name: string
   size: number | string
   color?: string
   onValue?: (v: number | boolean | string) => void
   silent?: boolean
+  text?: string
 }) {
   const item = getPreset(name)
   const session = useContext(Session)
@@ -245,28 +242,18 @@ export function Control({
     onValue?.(value)
   }
   switch (item.type) {
-    case 'MicroSwitch':
-      return <MicroSwitch {...props} variant={item.variant} onPress={hit} />
-    case 'DPad':
-      return <DPad {...props} onPress={change} />
-    case 'ThreeWayRocker':
-      return <ThreeWayRocker {...props} onChange={change} />
-    case 'LeverSwitch':
-      return <LeverSwitch {...props} onChange={change} />
-    case 'SlideSwitch':
-      return <SlideSwitch {...props} onChange={change} />
-    case 'TurboSwitch':
-      return <TurboSwitch {...props} defaultChecked onChange={change} />
+    case 'WebButton':
+      return (
+        <WebButton size={size} color={props.color} variant={item.name} sound={props.sound} onClick={hit}>
+          {text || item.text}
+        </WebButton>
+      )
     case 'HazardSwitch':
       return <HazardSwitch {...props} defaultChecked onChange={change} />
-    case 'PullSwitch':
-      return <PullSwitch {...props} defaultChecked onChange={change} />
     case 'Latch':
       return <Latch {...props} defaultChecked onChange={change} />
     case 'HoldPower':
       return <HoldPower {...props} onChange={change} />
-    case 'PhonePad':
-      return <PhonePad {...props} onPress={change} />
     case 'ClickWheel':
       return <ClickWheel {...props} onChange={change} onAction={change} />
     case 'Cassette':
@@ -285,7 +272,7 @@ export function Control({
       )
     case 'Keycap':
       return (
-        <Keycap {...props} onPress={hit}>
+        <Keycap {...props} variant={'variant' in item ? item.variant : undefined} onPress={hit}>
           {item.key}
         </Keycap>
       )
@@ -306,8 +293,6 @@ export function Control({
       return <Rocker {...props} defaultChecked onChange={change} />
     case 'SilentSwitch':
       return <SilentSwitch {...props} defaultChecked onChange={change} />
-    case 'FlightSwitch':
-      return <FlightSwitch {...props} defaultChecked onChange={change} />
     case 'Flaps':
       return <Flaps {...props} defaultValue={50} onChange={change} />
     case 'Throttle':

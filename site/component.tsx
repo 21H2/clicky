@@ -21,15 +21,17 @@ export function ComponentPage({ slug, files }: { slug: string; files: RegistryFi
         {entry.name} <span>for React</span>
       </h1>
       <p>{entry.description}</p>
-      <div className="choose">
-        <label htmlFor="variant">Preset</label>
-        <select id="variant" value={name} onChange={(e) => choose(e.target.value)}>
-          {variants.map((p) => (
-            <option key={p.name}>{p.name}</option>
-          ))}
-        </select>
-      </div>
-      <Editor key={name} item={getPreset(name)} />
+      {variants.length > 1 && (
+        <div className="choose">
+          <label htmlFor="variant">Variant</label>
+          <select id="variant" value={name} onChange={(e) => choose(e.target.value)}>
+            {variants.map((p) => (
+              <option key={p.name}>{p.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      <Editor key={entry.name === 'WebButton' ? entry.name : name} item={getPreset(name)} />
       <h2>Install with npm</h2>
       <div className="line">
         <code>npm i @mushe/clicky</code>

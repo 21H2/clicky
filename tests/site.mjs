@@ -81,7 +81,7 @@ try {
     )
     for (const [rule, nodes] of results) {
       const key = path.startsWith('components/') ? 'component' : path || 'home'
-      const msg = key + ' ' + rule + ' ' + nodes.length + ' ' + JSON.stringify(nodes.slice(0, 3))
+      const msg = key + ' ' + rule + ' ' + nodes.length + ' ' + JSON.stringify(nodes.slice(0, 6))
       issues.add(msg)
     }
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -125,7 +125,61 @@ try {
   assert.equal(writes, 5, 'ambiguous mutations must not be replayed')
   assert.equal(store, start + 3)
   await page.goto(base + 'controls/', { waitUntil: 'networkidle' })
-  assert.equal(await page.locator('.tile .ck').count(), 60)
+  assert.equal(await page.locator('.tile .ck').count(), 26)
+  assert.equal(await page.locator('.tile select option,.tile:not(:has(select))').count(), 61)
+  const components = await page
+    .locator('.tile')
+    .evaluateAll((tiles) => tiles.map((t) => t.dataset.component))
+  assert.equal(new Set(components).size, catalog.length)
+  const tileIds = await page.locator('.tile').evaluateAll((tiles) => tiles.map((t) => t.dataset.preset))
+  assert.equal(new Set(tileIds).size, 26)
+  for (const material of [
+    'prism',
+    'trace',
+    'aqua',
+    'chrome',
+    'graphite',
+    'console',
+    'candy',
+    'jelly',
+    'magnetic',
+    'liquid-glass',
+  ]) {
+    const card = page.locator('.tile[data-preset="' + material + '"]')
+    await card.getByRole('button', { name: /Customize/ }).click({ position: { x: 12, y: 12 } })
+    assert.ok(
+      (await page.locator('#customize pre').textContent()).includes('variant="' + material + '"'),
+    )
+  }
+  for (const picker of await page.locator('.tile select').all()) {
+    const initial = await picker.inputValue()
+    for (const value of await picker
+      .locator('option')
+      .evaluateAll((nodes) => nodes.map((o) => o.value))) {
+      await picker.selectOption(value)
+      assert.equal(await picker.evaluate((el) => el.closest('.tile').dataset.preset), value)
+      const code = await page.locator('#customize pre').textContent()
+      const component = await picker.evaluate((el) => el.closest('.tile').dataset.component)
+      assert.ok(code.includes(component === 'WebButton' ? 'variant="' + value + '"' : value + ' '))
+    }
+    await picker.selectOption(initial)
+  }
+  const search = page.getByRole('searchbox')
+  for (const [term, preset] of [
+    ['liquid glass', 'liquid-glass'],
+    ['add to cart', 'prism'],
+    ['deploy', 'trace'],
+    ['pcb', 'pcb'],
+    ['d key', 'sculpted'],
+    ['dial', 'studio'],
+    ['silent', 'silent'],
+  ]) {
+    await search.fill(term)
+    await page.locator('.tile[data-preset="' + preset + '"]').waitFor()
+  }
+  await search.fill('')
+  await page.locator('.tile[data-component=Dial] select').selectOption('fan')
+  await page.locator('.tile[data-component=PushButton] select').selectOption('pcb')
   for (const tile of await page.locator('.tile .ck').all()) {
     const cls = await tile.getAttribute('class')
     if (cls.includes('ck-hold')) {
@@ -155,13 +209,6 @@ try {
       if ((await tile.getAttribute('role')) === 'switch')
         assert.equal(await tile.getAttribute('aria-checked'), 'false')
     }
-  }
-  for (const name of ['lever', 'slide', 'three']) {
-    const selector = page.locator('.tile .ck-' + name)
-    await selector.press('ArrowLeft')
-    assert.equal(await selector.getAttribute('aria-valuenow'), '50')
-    await selector.press('ArrowLeft')
-    assert.equal(await selector.getAttribute('aria-valuenow'), '0')
   }
   const pcb = page.locator('.tile .ck-pcb')
   await pcb.scrollIntoViewIfNeeded()
@@ -201,6 +248,10 @@ try {
   })
   await mobile.route('**/api/counter', (r) => r.fulfill({ json: { count: 1 } }))
   await mobile.goto(base + 'controls/', { waitUntil: 'networkidle' })
+  for (const material of ['prism', 'trace', 'jelly']) {
+    await mobile.locator('.tile [data-material=' + material + ']').tap()
+    assert.equal(await mobile.locator('#customize .ck-web').getAttribute('data-material'), material)
+  }
   await mobile.locator('.tile .ck-toggle').first().tap()
   assert.equal(await mobile.locator('.tile .ck-toggle').first().getAttribute('aria-checked'), 'false')
   const hold = mobile.locator('.tile .ck-hold')
@@ -211,9 +262,9 @@ try {
     await mobile.locator('.tile .ck-tape [aria-pressed=true]').getAttribute('aria-label'),
     'play',
   )
-  await mobile.locator('.tile .ck-phone button').nth(4).tap()
   const net = await mobile.context().newCDPSession(mobile)
-  for (const cls of ['silent', 'flight']) {
+  {
+    const cls = 'silent'
     const item = mobile.locator('.tile .ck-' + cls)
     await item.scrollIntoViewIfNeeded()
     const box = await item.boundingBox()
@@ -229,8 +280,8 @@ try {
             ? []
             : [
                 {
-                  x: box.x + box.width / 2 - (cls === 'silent' ? d : 0),
-                  y: box.y + box.height / 2 + (cls === 'flight' ? d : 0),
+                  x: box.x + box.width / 2 - d,
+                  y: box.y + box.height / 2,
                 },
               ],
       })
@@ -270,7 +321,9 @@ try {
   await flaps.press('Home')
   await flaps.press('ArrowUp')
   assert.equal(await flaps.getAttribute('aria-valuenow'), '25')
-  console.log('27 initial HTML pages, 60 keyboard controls, counter, mobile touch and layout checks')
+  console.log(
+    '19 initial HTML pages, 26 keyboard controls and 61 presets, counter, mobile touch and layout checks',
+  )
   console.log([...issues].join('\n'), errors.slice(0, 4))
   assert.equal(issues.size, 0)
   assert.deepEqual(errors, [])

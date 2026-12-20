@@ -4,13 +4,13 @@
 [![CI](https://github.com/21H2/clicky/actions/workflows/ci.yml/badge.svg)](https://github.com/21H2/clicky/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/21H2/clicky/blob/main/LICENSE)
 
-Give a React interface the travel of a mechanical key, the snap of a phone switch or the resistance of a cockpit lever. **25 components, 60 presets** and optional Web Audio sounds. Each sound is synthesized on interaction. No samples, animation runtime or network requests in the library.
+Give a React interface the travel of a mechanical key, the snap of a phone switch or the resistance of a cockpit lever. **17 components, 61 presets** and optional Web Audio sounds. Each sound is synthesized on interaction. No samples, animation runtime or network requests in the library.
 
 [Try the gallery](https://clicky.umesh.lol/controls/) · [Explore the source](https://clicky.umesh.lol/components/silent-switch/) · [npm](https://www.npmjs.com/package/@mushe/clicky)
 
 ![Clicky gallery with glass, metal and silicone controls](https://raw.githubusercontent.com/21H2/clicky/main/public/screenshots/gallery.png)
 
-This guide covers 0.3.0. While the [npm version](https://www.npmjs.com/package/@mushe/clicky) or hosted registry is older, use the local build below. To install the checkout in another project, run `npm install /absolute/path/to/clicky/public/clicky.tgz` there after building.
+Upgrading from 0.3.0? Review the [removed exports](./CHANGELOG.md#040) before upgrading. To test a local build in another project, run `npm install /absolute/path/to/clicky/public/clicky.tgz` there after building.
 
 ## Start with npm
 
@@ -65,24 +65,49 @@ Use your configured components alias. The local copy imports its stylesheet auto
 | Family | Guides | Behavior |
 | --- | --- | --- |
 | Press | [Keycap](https://clicky.umesh.lol/components/keycap/), [ArcadeButton](https://clicky.umesh.lol/components/arcade-button/), [PushButton](https://clicky.umesh.lol/components/push-button/) | `onPress()`, optional `children`. Space and Enter activate. |
-| Switch | [Toggle](https://clicky.umesh.lol/components/toggle/), [Rocker](https://clicky.umesh.lol/components/rocker/), [SilentSwitch](https://clicky.umesh.lol/components/silent-switch/), [FlightSwitch](https://clicky.umesh.lol/components/flight-switch/) | `checked` or `defaultChecked` and `onChange(boolean)`. Click or press Space. The last two also accept a swipe. |
+| Switch | [Toggle](https://clicky.umesh.lol/components/toggle/), [Rocker](https://clicky.umesh.lol/components/rocker/), [SilentSwitch](https://clicky.umesh.lol/components/silent-switch/) | `checked` or `defaultChecked` and `onChange(boolean)`. Click or press Space. SilentSwitch also accepts a swipe. |
 | Continuous | [Dial](https://clicky.umesh.lol/components/dial/), [Fader](https://clicky.umesh.lol/components/fader/), [Throttle](https://clicky.umesh.lol/components/throttle/) | `value` or `defaultValue` and `onChange(number)`. Drag, use arrows or Page Up/Down. Home and End select 0 and 100. |
 | Stepped | [Flaps](https://clicky.umesh.lol/components/flaps/) | Same range API, snapping to 0, 25, 50, 75 and 100. |
 | Power | [Latch](https://clicky.umesh.lol/components/latch/), [HoldPower](https://clicky.umesh.lol/components/hold-power/) | Switch props. Latch stays down with an LED. HoldPower needs a sustained press for `holdMs` (default 750). Releasing early cancels. |
 | Music | [ClickWheel](https://clicky.umesh.lol/components/click-wheel/), [Cassette](https://clicky.umesh.lol/components/cassette/) | Spin the wheel to change level. `onAction` reports select, previous, next, menu or play. The cassette accepts `value` or `defaultValue` and `onChange` with rewind, play, pause or stop. |
-| Input | [PhonePad](https://clicky.umesh.lol/components/phone-pad/), [PointStick](https://clicky.umesh.lol/components/point-stick/) | The pad sends one character to `onPress`. The stick reports a tap via `onPress` or an offset from −1 to 1 via `onMove(x,y)`. Release to center. |
-| Mechanical keys | [MicroSwitch](https://clicky.umesh.lol/components/micro-switch/) | Choose the leaf lever or plunger and handle `onPress`. |
-| Selectors | [LeverSwitch](https://clicky.umesh.lol/components/lever-switch/), [SlideSwitch](https://clicky.umesh.lol/components/slide-switch/), [ThreeWayRocker](https://clicky.umesh.lol/components/three-way-rocker/) | Three stops at 0, 50 (off) and 100. Space cycles. Use the range API. |
-| Dashboard and PC | [PullSwitch](https://clicky.umesh.lol/components/pull-switch/), [TurboSwitch](https://clicky.umesh.lol/components/turbo-switch/), [HazardSwitch](https://clicky.umesh.lol/components/hazard-switch/) | Use switch props for the pull knob, PC turbo key and hazard light. |
-| Gamepad | [DPad](https://clicky.umesh.lol/components/d-pad/) | `onPress` reports up, right, down or left. Arrow keys activate a direction. |
+| Input | [PointStick](https://clicky.umesh.lol/components/point-stick/) | Drag to move, release to center or tap to press. |
+| Web actions | [WebButton](https://clicky.umesh.lol/components/web-button/) | Choose from ten finishes. Accepts native button props, children and a ref. |
+| Dashboard | [HazardSwitch](https://clicky.umesh.lol/components/hazard-switch/) | Use switch props for the hazard light. |
+
+### Web buttons
+
+```tsx
+import { WebButton } from '@mushe/clicky'
+import '@mushe/clicky/styles.css'
+
+export function SaveChanges() {
+  return <WebButton type="submit" variant="graphite" size={44} sound>Save changes</WebButton>
+}
+```
+
+Press a sample to load its variant in the editor. A custom label stays in place while you compare styles.
+
+```tsx
+<WebButton variant="prism" size={72} onClick={addToCart}>+ Add to cart</WebButton>
+```
+
+Prism uses an original pixel typeface embedded in the stylesheet. The label is real text. Characters outside the font’s Latin set use the browser’s fallback font. The light moves around the rim when you hover, focus or activate the button. The demo is a visual control. Connect your own cart handler with `onClick`.
+
+Available variants are `prism`, `trace`, `liquid-glass` (default), `graphite`, `magnetic`, `chrome`, `aqua`, `jelly`, `console` and `candy`.
+
+Liquid glass blurs the backdrop and ripples from the point of contact. Magnetic pulls the label and arrow toward the pointer. Motion follows the device’s reduced-motion preference. WebButton defaults to `type="button"`. Use `onClick` for actions. The visible text provides its accessible name. Set `size` to a minimum height in pixels or a CSS length. The width follows the content. Check contrast if you customize the color.
+
+In the [gallery](https://clicky.umesh.lol/controls/), each web button has its own tile. Other controls group related presets in a variant selector. Open the tile’s arrow to customize the selected preset and copy the example.
+
+Use `<Keycap label="D" variant="sculpted">D</Keycap>` for the ivory key. Classic keys keep their centered legend.
 
 Use `travel="short"`, `"medium"` or `"deep"` to tune button travel. The Dial variants are `studio`, `volume`, `radio` and `fan`. The fan uses six steps from off through speed five.
 
-All controls require a descriptive `label`. Include visible button text in the accessible name. Use `size` (80 by default, pixels or CSS length), `color`, `className`, `disabled` and `sound` (off by default). With controlled state, update the prop in your change handler. Sound needs browser support and a user gesture. Offer a mute option and keep feedback visible.
+Hardware controls require a descriptive `label`. Include visible button text in the accessible name. Use `size` (80 by default, pixels or CSS length), `color`, `className`, `disabled` and `sound` (off by default). With controlled state, update the prop in your change handler. Sound needs browser support and a user gesture. Offer a mute option and keep feedback visible.
 
 `PushButton` requires a `variant`. Choose `power`, `transport`, `emergency`, `bell`, `shutter`, `gamepad`, `pad`, `gel`, `sensor`, `ignition`, `eject`, `home`, `pop`, `horn`, `pcb`, `floppy`, `doorbell`, `call`, `hangup` or `crt`. These controls simulate hardware. The sensor has no biometric functionality and the silent switch only changes application state.
 
-![Mechanical panel switches, PCB contacts and vintage computer buttons](https://raw.githubusercontent.com/21H2/clicky/main/public/screenshots/hardware.png)
+![Dials, switches and studio controls](https://raw.githubusercontent.com/21H2/clicky/main/public/screenshots/hardware.png)
 
 ## Run the examples
 

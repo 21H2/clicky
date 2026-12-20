@@ -11,13 +11,7 @@ for (const voice of [
   'call',
   'hangup',
   'crt',
-  'lever',
-  'three',
-  'slide',
-  'dpad',
-  'pull',
   'hazard',
-  'turbo',
   'plunger',
   'micro',
   'latch',
@@ -25,7 +19,6 @@ for (const voice of [
   'stick',
   'wheel',
   'tape',
-  'phone',
   'radio',
   'fan',
   'volume',
@@ -48,7 +41,6 @@ for (const voice of [
   'eject',
   'pop',
   'silent',
-  'flight',
   'flaps',
   'throttle',
   'lift',
@@ -117,10 +109,79 @@ try {
   }
   await hero.getByText('Explore controls').click()
   await page.locator('.tiles').waitFor()
-  assert.equal(await page.locator('.tile').count(), 60)
+  assert.equal(await page.locator('.tile').count(), 26)
   await page.getByRole('button', { name: /Buttons/ }).click()
-  assert.equal(await page.locator('.tile').count(), 25)
+  assert.equal(await page.locator('.tile').count(), 12)
   await page.locator('header .sound').click()
+  const samples = page.locator('.tile[data-component=WebButton]')
+  assert.equal(await samples.count(), 10)
+  assert.equal(await samples.locator('select').count(), 0)
+  const editor = page.locator('#customize')
+  const label = editor.getByRole('textbox', { name: 'Label' })
+  const customText = 'Save "A" & <B> {now}'
+  await label.fill(customText)
+  const prism = samples.locator('[data-material=prism]')
+  assert.equal(await prism.innerText(), '+ Add to cart')
+  assert.equal(
+    await prism.evaluate(async (el) => {
+      await document.fonts.ready
+      return (
+        getComputedStyle(el).fontFamily.includes('Clicky Pixel') &&
+        document.fonts.check('16px "Clicky Pixel"')
+      )
+    }),
+    true,
+  )
+  for (const material of [
+    'prism',
+    'trace',
+    'liquid-glass',
+    'graphite',
+    'magnetic',
+    'chrome',
+    'aqua',
+    'jelly',
+    'console',
+    'candy',
+  ]) {
+    const button = samples.locator('[data-material=' + material + ']')
+    assert.equal(await button.getAttribute('type'), 'button')
+    const start = await page.evaluate(() => window.notes)
+    await button.focus()
+    await page.keyboard.down('Space')
+    assert.equal(await button.getAttribute('data-held'), 'true')
+    await page.keyboard.up('Space')
+    assert.equal(await button.getAttribute('data-held'), 'false')
+    assert.equal(await page.evaluate(() => window.notes), start + 1)
+    assert.equal(await button.evaluate((el) => el.getAnimations({ subtree: true }).length), 0)
+    assert.equal(await editor.locator('.ck-web').innerText(), customText)
+    assert.equal(await editor.locator('.ck-web').getAttribute('data-material'), material)
+    const code = await editor.locator('pre').textContent()
+    assert.ok(code.includes('variant="' + material + '"') && code.includes(JSON.stringify(customText)))
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const magnetic = samples.locator('[data-material=magnetic]')
+  await magnetic.hover({ position: { x: 15, y: 20 } })
+  assert.ok(await magnetic.evaluate((el) => parseFloat(el.style.getPropertyValue('--ck-dx')) < 0))
+  const glass = samples.locator('[data-material=liquid-glass]')
+  await glass.click({ position: { x: 27, y: 19 } })
+  assert.equal(await magnetic.evaluate((el) => el.style.getPropertyValue('--ck-dx')), '')
+  assert.ok(
+    await glass
+      .locator('.ck-web-wave')
+      .evaluate((el) => Math.abs(parseFloat(el.style.left) - 27) < 1 && el.getAnimations().length > 0),
+  )
+  for (const material of ['trace', 'prism']) {
+    const button = samples.locator('[data-material=' + material + ']')
+    await button.click()
+    const animating = await button
+      .locator('.ck-web-accent')
+      .evaluate((el) =>
+        el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length,
+      )
+    assert.equal(animating, material === 'prism' ? 9 : 1)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const name of [
     'horn',
     'pcb',
@@ -129,8 +190,6 @@ try {
     'call',
     'hangup',
     'crt',
-    'plunger',
-    'micro',
     'power',
     'emergency',
     'pad',
@@ -145,6 +204,18 @@ try {
     'eject',
     'pop',
   ]) {
+    const field = page.locator('.tile[data-component=PushButton] select')
+    const variant =
+      {
+        power: 'standby',
+        transport: 'play',
+        pad: 'drum-pad',
+        sensor: 'touch-id',
+        home: 'home-button',
+        ignition: 'engine-start',
+        pop: 'bubble',
+      }[name] ?? name
+    await field.selectOption(variant)
     const button = page.locator('.tile .ck-' + name)
     const count = await page.evaluate(() => window.notes)
     await button.click()
@@ -152,14 +223,16 @@ try {
     await button.press('Space')
     assert.ok((await page.evaluate(() => window.notes)) > count + 1, name)
   }
+  await page.locator('.tile[data-component=PushButton] select').selectOption('shutter')
   await page.getByRole('button', { name: 'Customize shutter' }).click({ position: { x: 12, y: 12 } })
   assert.match(await page.locator('.codebox pre').innerText(), /variant="shutter"/)
   await page.getByRole('button', { name: /Switches/ }).click()
-  assert.equal(await page.locator('.tile').count(), 14)
+  assert.equal(await page.locator('.tile').count(), 6)
   await page.getByRole('searchbox').fill('mint')
   assert.equal(await page.locator('.tile').count(), 1)
   await page.getByRole('button', { name: 'Customize mint' }).click({ position: { x: 12, y: 12 } })
-  assert.equal(await page.locator('#preset').inputValue(), 'mint')
+  assert.equal(await page.locator('#preset').inputValue(), 'Toggle')
+  assert.equal(await page.locator('#customize select').last().inputValue(), 'mint')
   await page.locator('.tweak input[type=range]').press('End')
   assert.match(await page.locator('.codebox pre').innerText(), /size=\{112\}/)
   await page.locator('.codebox button').click()

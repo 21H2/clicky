@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.3.0 · Unreleased
+## 0.4.0
+
+- Added WebButton with ten individually browsable finishes, a live label editor, optional sound and native form support. Prism includes the original Clicky Pixel typeface.
+- Added the sculpted Keycap variant and refreshed the gallery with 61 presets across 17 React components.
+- **Breaking change** Removed DPad, FlightSwitch, LeverSwitch, MicroSwitch, PhonePad, PullSwitch, SlideSwitch, ThreeWayRocker and TurboSwitch from the package and shadcn registry. Projects using those imports should stay on 0.3.0 until they migrate.
+
+## 0.3.0
 
 - Added SilentSwitch, FlightSwitch, Throttle and Flaps, plus sensor, eject, ignition and pop variants for PushButton. The gallery now has 60 presets.
 - Added ClickWheel, PhonePad, Cassette, PointStick, Latch, HoldPower, a home key, and three dial finishes. Added adjustable travel, LEDs, 34 new synthesized sound profiles, directional switch gestures and a stepped vertical slider.

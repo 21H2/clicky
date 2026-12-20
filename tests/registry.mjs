@@ -16,7 +16,7 @@ try {
   cpSync('tests/fixture', dir, { recursive: true })
   const base = server.resolvedUrls.local[0] + 'r/'
   const index = await (await fetch(base + 'registry.json')).json()
-  assert.equal(index.items.length, 25)
+  assert.equal(index.items.length, 17)
   const urls = index.items.map((item) => base + item.name + '.json')
   assert.ok(index.items.every((item) => item.files.every((f) => !('content' in f))))
   const { stdout, stderr } = await run(cli, ['add', ...urls, '--overwrite', '--yes'], {
@@ -26,12 +26,14 @@ try {
   console.log(stdout, stderr)
   for (const item of index.items) {
     const tsx = readFileSync(dir + '/components/clicky-' + item.name + '.tsx', 'utf8')
-    assert.ok(tsx.includes('export function ' + item.title))
+    assert.ok(
+      tsx.includes((item.title === 'WebButton' ? 'export const ' : 'export function ') + item.title),
+    )
     assert.ok(!tsx.includes('@mushe/clicky'))
     assert.ok(tsx.includes('Samiran De') && tsx.includes('Umesh Sharma'), 'license')
   }
   await run(tsc, ['--noEmit'], { cwd: dir })
-  console.log('25 installed shadcn components passed TypeScript')
+  console.log('17 installed shadcn components passed TypeScript')
 } finally {
   await server.close()
   rmSync(dir, { recursive: true, force: true })

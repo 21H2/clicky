@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import {
+  WebButton,
   Keycap,
   ArcadeButton,
   PushButton,
@@ -9,27 +10,19 @@ import {
   Fader,
   Dial,
   SilentSwitch,
-  FlightSwitch,
   Throttle,
   Flaps,
   Latch,
   HoldPower,
   ClickWheel,
-  PhonePad,
   PointStick,
   Cassette,
-  MicroSwitch,
-  LeverSwitch,
-  SlideSwitch,
-  ThreeWayRocker,
-  PullSwitch,
-  DPad,
-  TurboSwitch,
   HazardSwitch,
 } from '@mushe/clicky'
 import { writeFileSync, readFileSync } from 'node:fs'
 const css = readFileSync(new URL(import.meta.resolve('@mushe/clicky/styles.css')), 'utf8')
 const controls = [
+  WebButton,
   Keycap,
   ArcadeButton,
   PushButton,
@@ -38,33 +31,26 @@ const controls = [
   Fader,
   Dial,
   SilentSwitch,
-  FlightSwitch,
   Throttle,
   Flaps,
   Latch,
   HoldPower,
   ClickWheel,
-  PhonePad,
   PointStick,
   Cassette,
-  MicroSwitch,
-  LeverSwitch,
-  SlideSwitch,
-  ThreeWayRocker,
-  PullSwitch,
-  DPad,
-  TurboSwitch,
   HazardSwitch,
 ]
 const html = controls
   .map((component) =>
     renderToString(
-      createElement(component, {
-        label: component.name,
-        variant: component === PushButton ? 'shutter' : undefined,
-        defaultValue: 60,
-        defaultChecked: true,
-      }),
+      component === WebButton
+        ? createElement(WebButton, { variant: 'chrome' }, 'Download')
+        : createElement(component, {
+            label: component.name,
+            variant: component === PushButton ? 'shutter' : undefined,
+            defaultValue: 60,
+            defaultChecked: true,
+          }),
     ),
   )
   .join(' ')
@@ -76,4 +62,4 @@ writeFileSync(
     html +
     '</html>',
 )
-console.log('Rendered all 25 controls in React 18')
+console.log('Rendered all 17 controls in React 18')

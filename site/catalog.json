@@ -1,10 +1,17 @@
 [
   {
+    "slug": "web-button",
+    "name": "WebButton",
+    "preset": "prism",
+    "description": "A tactile React button for forms and calls to action. Try ten finishes including a pixel key with a luminous rim, a moving border and liquid glass.",
+    "usage": "Pass text or an icon and text as children. Use onClick for actions or type=submit inside a form. The default type is button. Size sets minimum height in pixels or a CSS length, with a default of 44 px."
+  },
+  {
     "slug": "keycap",
     "name": "Keycap",
-    "preset": "escape",
-    "description": "A mechanical keyboard button for shortcuts and command palettes. Hold the key down to feel its travel and release it to hear the spring.",
-    "usage": "Use onPress to run a command. Give symbol keys a label that describes the action, such as Close dialog. The key face is a React child."
+    "preset": "sculpted",
+    "description": "A mechanical key for shortcuts and command palettes. Choose a sculpted keyboard cap with a corner legend or a classic key with a centered label.",
+    "usage": "Use variant=\"sculpted\" for the tall bevel and a short legend. Pass a letter as children and set label to describe its action. Space and Enter trigger onPress."
   },
   {
     "slug": "arcade-button",
@@ -56,13 +63,6 @@
     "usage": "Use checked for silent mode and onChange to update your app. It has no access to device settings. Set color to change the exposed stripe."
   },
   {
-    "slug": "flight-switch",
-    "name": "FlightSwitch",
-    "preset": "flight",
-    "description": "A cockpit toggle for React with a red lever, chrome collar and two latched positions. Flick it vertically or press Space to throw the switch.",
-    "usage": "Give each switch a stable label such as Cabin lights. Use defaultChecked for the upper position and onChange to receive the new boolean."
-  },
-  {
     "slug": "throttle",
     "name": "Throttle",
     "preset": "throttle",
@@ -82,13 +82,6 @@
     "preset": "click-wheel",
     "description": "A music player wheel with circular scrolling and five physical buttons. Trace a clockwise circle or press the middle to select.",
     "usage": "Use onChange for a level between 0 and 100 and onAction for menu, previous, next, play or select. Tab to the ring and use arrow keys for fine changes."
-  },
-  {
-    "slug": "phone-pad",
-    "name": "PhonePad",
-    "preset": "phone-pad",
-    "description": "A twelve-key mobile phone keypad with rounded plastic keys and pitched key tones. Try dialling a sequence with a pointer or keyboard.",
-    "usage": "Each press sends a single string through onPress. Store the sequence in your own state. The component has no calling or storage functionality."
   },
   {
     "slug": "point-stick",
@@ -117,55 +110,6 @@
     "preset": "hold-power",
     "description": "A recessed power button with a timed press. Hold the button, Space or Enter for three quarters of a second to change state.",
     "usage": "Set holdMs to change the threshold. Releasing early cancels the toggle. Use checked and onChange to synchronize power with your app."
-  },
-  {
-    "slug": "micro-switch",
-    "name": "MicroSwitch",
-    "preset": "limit-switch",
-    "description": "A snap-action limit switch with a stainless leaf, contact pins and a short plastic plunger option. Hold and release the actuator to hear both contacts.",
-    "usage": "Choose micro for the lever or plunger for the upright button. Use onPress for a completed action and travel to change press depth."
-  },
-  {
-    "slug": "lever-switch",
-    "name": "LeverSwitch",
-    "preset": "metal-lever",
-    "description": "A three-position panel lever with a red insulated tip, threaded collar and metal contacts. Drag up or down to select a stop.",
-    "usage": "Pass value and onChange, or defaultValue. The bottom, center and top detents map to 0, 50 and 100. Space cycles the positions."
-  },
-  {
-    "slug": "slide-switch",
-    "name": "SlideSwitch",
-    "preset": "slide-switch",
-    "description": "A miniature slide selector with a ribbed handle and solder legs. Tap one of the three positions or drag the handle across the housing.",
-    "usage": "Use onChange to receive 0, 50 or 100. Pair with value to control the selector. Arrow keys step through the stops."
-  },
-  {
-    "slug": "three-way-rocker",
-    "name": "ThreeWayRocker",
-    "preset": "three-way",
-    "description": "A red I–0–II rocker for choosing between two modes and off. Each side physically tilts into the housing.",
-    "usage": "The left mode is 0, center off is 50 and the right mode is 100. Use onChange to map those numbers to application states."
-  },
-  {
-    "slug": "pull-switch",
-    "name": "PullSwitch",
-    "preset": "pull-knob",
-    "description": "A vintage dashboard pull switch with a brass mounting plate and telescoping stem. Pull upward to extend and push down to retract.",
-    "usage": "Pass checked to control the extended state. onChange receives a boolean. A click or Space also toggles the knob."
-  },
-  {
-    "slug": "d-pad",
-    "name": "DPad",
-    "preset": "d-pad",
-    "description": "A four-direction console pad with independent rubber contact sounds. Try the arrows or press each direction on the cross.",
-    "usage": "Read up, right, down or left from onPress. With focus inside the pad, use the arrow keys to move and activate the matching button."
-  },
-  {
-    "slug": "turbo-switch",
-    "name": "TurboSwitch",
-    "preset": "turbo",
-    "description": "A beige desktop computer Turbo switch with an inset status lamp. Push to latch the key and press again to release it.",
-    "usage": "Use color to set the LED, checked to control the latch and onChange to update your setting. The control only changes app state."
   },
   {
     "slug": "hazard-switch",

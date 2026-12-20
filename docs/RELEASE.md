@@ -30,7 +30,7 @@ The release scan checks source, generated bundles, local archives and all reacha
 3. The client reads `GET /api/counter` and sends same-origin `POST` with `X-Clicky: 1`. The server reads [CounterAPI v2](https://docs.counterapi.dev/api/endpoints/v2/) and calls its increment route. Only `{count}` is public. The client queues writes, backs off on throttling, never replays a write with an uncertain outcome and ignores lower buffered responses. Feedback is optimistic. Queued interactions can be lost on close, sustained overload or a failed write. The counter counts demo interactions, not unique visitors. The instance guard is a burst limit. Use hosting-level rate rules for sustained traffic.
 4. After deployment, check `curl -fsS https://clicky.umesh.lol/api/counter` for a single numeric count. In a normal browser, activate one control, inspect the POST status and compare a fresh private window after provider buffers settle. Do not issue synthetic writes to production. A 503 indicates missing configuration, a 429 should include Retry-After and a 502 warrants inspecting the server configuration and provider availability. Confirm that the API returns JSON, never function source, and that assets load without CSP errors.
 
-## Publish 0.3.0
+## Publish 0.4.0
 
 Before cutting a tag, confirm the changelog, ensure CI has passed and check for uncommitted changes. The first Git checkout began with the local source snapshot. No earlier history was available for the initial audit.
 
@@ -40,14 +40,14 @@ With separate approval for publishing and production deployment, verify scope pe
 npm login
 npm whoami
 npm view @mushe/clicky version
-npm publish ./public/mushe-clicky-0.3.0.tgz --access public
+npm publish ./public/mushe-clicky-0.4.0.tgz --access public
 npx vercel deploy --cwd website --prod
-npm view @mushe/clicky@0.3.0 version dist.integrity
+npm view @mushe/clicky@0.4.0 version dist.integrity
 curl -fsS https://clicky.umesh.lol/sitemap.xml
 curl -fsS https://clicky.umesh.lol/r/registry.json
 ```
 
-Complete npm's interactive verification. Confirm the prior npm version before the publish step. If 0.3.0 already exists, bump the version and rebuild. For rollback, restore the last working Vercel deployment, point the npm latest tag to the last good version if necessary and release a corrected patch. Preserve published versions.
+Complete npm's interactive verification. Confirm the prior npm version before the publish step. If 0.4.0 already exists, bump the version and rebuild. For rollback, restore the last working Vercel deployment, point the npm latest tag to the last good version if necessary and release a corrected patch. Preserve published versions.
 
 ## Search verification
 
