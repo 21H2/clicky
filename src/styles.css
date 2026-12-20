@@ -1359,41 +1359,55 @@
 .ck-hardware :is(.ck-leaf, .ck-contact, .ck-actuator) {
   transition: transform 0.15s cubic-bezier(0.25, 1.62, 0.37, 1);
 }
+
+.ck-hardware .ck-actuator {
+  transform-origin: 60px 60px;
+}
 .ck-micro .ck-leaf {
-  transform-origin: 14px 30px;
+  transform-origin: 14px 26px;
 }
 .ck-micro:is(:active, [data-pulse='true']) .ck-leaf {
-  transform: rotate(15deg);
-  transition-duration: 38ms;
+  transform: rotate(10deg);
+  transition-duration: 40ms;
 }
 .ck-micro:is(:active, [data-pulse='true']) .ck-contact {
-  transform: translateY(8px);
+  transform: translateY(5px) scaleY(0.78);
+  transform-origin: 46px 26px;
 }
-.ck-plunger:is(:active, [data-pulse='true']) .ck-actuator {
-  transform: translateY(23px) scaleY(0.56);
-  transition-duration: 0.07s;
+.ck:is(.ck-plunger, .ck-pcb):is(:active, [data-pulse='true']) .ck-actuator {
+  transform: translateY(4px) scale(0.91);
+  transition-duration: 38ms;
+  filter: brightness(0.83);
 }
-.ck-pcb:is(:active, [data-pulse='true']) .ck-actuator {
-  transform: translateY(23px) scaleY(0.55);
-  transition-duration: 0.03s;
+.ck-arm {
+  transform-origin: 60px 60px;
+  transform: scaleY(0);
+  transition: transform 0.15s;
 }
-.ck-lever .ck-actuator {
-  transform-origin: 61px 48px;
+.ck-lever[data-position='0'] .ck-arm {
+  transform: scaleY(-1);
+}
+.ck-lever[data-position='100'] .ck-arm {
+  transform: scaleY(1);
 }
 .ck-lever[data-position='0'] .ck-actuator {
-  transform: rotate(-38deg);
+  transform: translateY(29px);
 }
 .ck-lever[data-position='100'] .ck-actuator {
-  transform: rotate(38deg);
+  transform: translateY(-29px);
 }
 .ck-slide[data-position='0'] .ck-actuator {
-  transform: translate(-25px, -2.4px);
+  transform: translateX(-23px);
 }
 .ck-slide[data-position='100'] .ck-actuator {
-  transform: translate(25px, 2.4px);
+  transform: translateX(23px);
+}
+.ck-pull[aria-checked='true'] .ck-actuator {
+  transform: translateY(-5px) scale(1.14);
+  filter: drop-shadow(0 8px 4px #0009);
 }
 .ck-pull[aria-checked='false'] .ck-actuator {
-  transform: translateY(23px) scaleY(0.56);
+  transform: scale(0.86);
 }
 .ck:is(.ck-horn, .ck-crt, .ck-call, .ck-hangup) .ck-top svg {
   position: absolute;
@@ -1681,4 +1695,8 @@
 }
 .ck-dpad button:focus-visible span {
   color: white;
+}
+.ck[data-travel]:is(:active, [data-pulse='true']) .ck-hardware :is(.ck-actuator, .ck-leaf) {
+  translate: 0 var(--travel-depth);
+  transition-duration: var(--travel-time);
 }

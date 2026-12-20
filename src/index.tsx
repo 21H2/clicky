@@ -83,7 +83,7 @@ function Hardware({ kind }: { kind: string }) {
     brass = paint('brass'),
     cap = paint('cap')
   const rivet = (x: number, y: number, r = 3.4) => (
-    <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ') scale(' + r + ' ' + r * 0.64 + ')'}>
+    <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ') scale(' + r + ' ' + r + ')'}>
       <circle r="1.25" fill="#ffffff" opacity=".75" />
       <circle cy="-.22" r="1.24" fill="#272623" />
       <circle cy="-.45" r=".92" fill={metal} />
@@ -133,168 +133,206 @@ function Hardware({ kind }: { kind: string }) {
             ))}
           </linearGradient>
         ))}
+        <linearGradient id={id + 'lip'} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop stopColor="#ffffff" stopOpacity=".48" />
+          <stop offset=".16" stopColor="#ffffff" stopOpacity=".06" />
+          <stop offset=".78" stopColor="#000000" stopOpacity=".09" />
+          <stop offset="1" stopColor="#000000" stopOpacity=".56" />
+        </linearGradient>
+        <radialGradient id={id + 'key'} cx=".37" cy=".24" r=".84">
+          <stop stopColor="var(--hi)" />
+          <stop offset=".45" stopColor="var(--c)" />
+          <stop offset="1" stopColor="var(--deep)" />
+        </radialGradient>
       </defs>
       {board || kind === 'plunger' ? (
-        <g transform={board ? 'translate(0 -6)' : 'translate(5 6) scale(.92)'}>
-          {/* Formed gull-wing leads. Far leads sit behind the moulded shell. */}
-          {[0, 54].map((x) => (
-            <g key={x} transform={'translate(' + x + ' 0)'}>
-              <path fill={metal} stroke="#575450" strokeWidth="1" d="M37 49h9l5 9v23l-6 3-2-21-6-4Z" />
-              <path
-                d="M19 76l-1 15-8 5v10l7 2v-9l8-5 1-16Z"
-                stroke="#575450"
-                strokeWidth=".9"
-                fill={metal}
-                transform={'translate(0 ' + x * 0.17 + ')'}
-              />
+        <>
+          {[0, 180].map((a) => (
+            <g key={a} transform={'rotate(' + a + ' 60 60)'}>
+              {[29, 79].map((y) => (
+                <g key={y}>
+                  <rect x="2" y={y} width="23" height="12" rx="2" fill={metal} stroke="#726f69" />
+                  <rect x="3" y={y + 1} width="18" height="10" fill={paint('lip')} />
+                </g>
+              ))}
             </g>
           ))}
-          <path d="M11 58l32-19 65 11v32L77 103 11 91Z" fill="#111114" />
-          <path d="M11 59l68 12-2 31-66-12Z" fill={resin} />
-          <path d="M77 72l31-21v30L77 102Z" fill="#202023" />
+          <rect x="15" y="16" width="90" height="91" rx="10" fill="#19191b" />
+          <rect x="16" y="14" width="88" height="87" rx="9" fill={resin} stroke="#404042" />
           <path
-            d="M11 74l66 12 31-20M36 80l17 3m29-3 19-12"
-            fill="none"
-            stroke="#09090a"
-            strokeWidth="2"
+            d="M27 16H93L103 26V89L93 99H27L17 89V26Z"
+            fill={face}
+            stroke="#89877f"
+            strokeWidth="1.4"
           />
-          <path d="M11 77l65 12 31-20" fill="none" stroke="#ffffff" opacity=".18" />
-          <path fill={metal} d="M9 56l33-21 69 12v7L78 76 9 64Z" />
-          <path fill={face} stroke="#e6e4de" strokeWidth=".8" d="M9 56l33-21 69 12-33 22Z" />
-          <path fill={metal} d="M31 60l15 3v12l-4 4-11-2Zm54 5 13-9v13l-13 9Z" />
-          <path fill="#242327" d="M34 66l9 1v7l-9-1Zm54 2 7-5v5l-7 5Z" />
-          {rivet(22, 55)}
-          {rivet(45, 41)}
-          {rivet(97, 49)}
-          {rivet(75, 63)}
-          <ellipse cx="60" cy="53" rx="25" ry="12.5" fill="#fff" opacity=".68" />
-          <ellipse cx="60" cy="51.5" rx="25" ry="12.5" fill="#19191b" />
-          <ellipse cx="60" cy="50.5" rx="22" ry="10.6" fill={shaft} />
+          <path
+            d="M24 27L30 20H90L99 29M18 64V52M102 64V52"
+            stroke="white"
+            opacity=".76"
+            strokeWidth="2.2"
+            fill="none"
+          />
+          {[21, 84].map((y) => (
+            <rect key={y} x="50" y={y} width="20" height="10" rx="2" fill={metal} stroke="#8b8780" />
+          ))}
+          {rivet(31, 29, 5)}
+          {rivet(89, 29, 5)}
+          {rivet(31, 87, 5)}
+          {rivet(89, 87, 5)}
+          <circle cx="60" cy="59" r="30" fill={metal} stroke="#f6f5f2" strokeWidth="1.5" />
+          <circle cx="60" cy="58" r="27.5" fill="#141416" />
           <g className="ck-actuator">
             {board ? (
               <>
-                <path d="M41 33h38v17a19 9 0 0 1-38 0Z" fill={cap} />
-                <ellipse cx="60" cy="33" rx="19" ry="9.5" fill="#858589" />
-                <ellipse cx="60" cy="34.5" rx="18.7" ry="9" fill="var(--c)" />
-                <ellipse cx="60" cy="34" rx="15" ry="7" fill="#fff" opacity=".078" />
-                <path d="M46 31q10-7 24-2" stroke="#fff" opacity=".34" fill="none" />
+                <circle cx="60" cy="57" r="25" fill="var(--deep)" />
+                <circle cx="60" cy="54" r="24" fill={paint('key')} stroke="#29292b" />
+                <circle cx="60" cy="54" r="21" fill="var(--c)" stroke="#ffffff" strokeOpacity=".12" />
+                <circle cx="60" cy="54" r="20" fill={paint('lip')} opacity=".43" />
+                <path
+                  d="M42 40A23 23 0 0 1 74 36"
+                  fill="none"
+                  stroke="#fff"
+                  strokeOpacity=".34"
+                  strokeWidth="1.8"
+                />
               </>
             ) : (
               <>
-                <path d="M44 8l11-7 22 4v46l-10 7-23-4Z" fill={cap} />
-                <path d="M44 8l11-7 22 4-10 8Z" fill="#58595b" />
-                <path d="M67 13l10-8v46l-10 7Z" fill="#111216" />
-                <path d="M46 10l19 4v38" stroke="#ffffff" strokeWidth="1" opacity=".4" fill="none" />
+                <rect x="39" y="36" width="42" height="45" rx="8" fill="#101012" />
+                <rect x="40" y="32" width="40" height="41" rx="7" fill={paint('key')} />
+                <rect x="43" y="35" width="34" height="34" rx="4" fill="var(--c)" />
+                {[48, 54, 60, 66, 72].map((x) => (
+                  <path key={x} d={'M' + x + ' 40v23'} stroke={paint('lip')} strokeWidth="3" />
+                ))}
               </>
             )}
           </g>
-        </g>
+        </>
       ) : kind === 'micro' ? (
         <>
-          {pin(21, 77, 32)}
-          {pin(58, 80, 30)}
-          {pin(95, 83, 30)}
-          <path d="M5 38l13-8 98 6v51l-14 8L5 89Z" fill="#131316" />
-          <path d="M5 38l13-8 98 6-14 8Z" fill="#555659" />
-          <path d="M6 39l96 5v50L6 88Z" fill={resin} stroke="#353539" />
-          <path d="M8 42l91 6v42L8 84Z" fill="none" stroke="#111114" strokeWidth="1.5" />
-          <path d="M11 44l86 6m7-5 10-6" fill="none" stroke="#fff" opacity=".24" />
-          {[22, 83].map((x) => (
-            <g key={x} transform={'translate(' + x + ' ' + (x === 22 ? 66 : 70) + ')'}>
-              <circle r="9" fill="#0a0a0d" />
-              <circle r="7" fill={shaft} />
-              <circle cy="1" r="4.9" fill="#050507" stroke="#55565a" />
+          {pin(22, 80, 28)}
+          {pin(60, 80, 28)}
+          {pin(98, 80, 28)}
+          <rect x="5" y="36" width="110" height="54" rx="6" fill="#121214" />
+          <rect x="5" y="32" width="110" height="53" rx="6" fill={resin} stroke="#464649" />
+          <rect
+            x="10"
+            y="37"
+            width="100"
+            height="43"
+            rx="3"
+            stroke="#171719"
+            strokeWidth="2"
+            fill="none"
+          />
+          <path
+            d="M12 38h96M39 55h7l17-8m-17 9h28m-35 10h35"
+            stroke="#929295"
+            fill="none"
+            strokeWidth="1.5"
+            opacity=".52"
+          />
+          {[24, 96].map((x) => (
+            <g key={x}>
+              <circle cx={x} cy="60" r="10" fill="#0a0a0d" stroke="#4c4d50" />
+              <circle cx={x} cy="60" r="7" fill={shaft} />
+              <circle cx={x} cy="60" r="4" fill="#09090a" />
             </g>
           ))}
-          <path
-            d="M39 59h6l14-7m-13 9h17m-21 17h25"
-            stroke="#808184"
-            fill="none"
-            strokeWidth="1.7"
-            opacity=".67"
-          />
-          <path d="M13 39V28l10 2v9" fill={shaft} />
-          <g className="ck-contact">
-            <path d="M36 38V26q0-5 7-5t7 5v13Z" fill={cap} />
-          </g>
+          <path d="M12 32V22h12v10" fill={shaft} />
+          <rect className="ck-contact" x="39" y="19" width="14" height="14" rx="3" fill={cap} />
           <g className="ck-leaf">
-            <path d="M13 30l5-6 91-18 5 2-2 4-93 21Z" fill={face} stroke="#726f6c" strokeWidth=".9" />
-            <path d="M16 30l96-21" stroke="white" strokeWidth="1.5" />
-            <path d="M17 33l95-21" stroke="#494746" />
+            <rect
+              x="14"
+              y="23"
+              width="97"
+              height="7"
+              rx="2"
+              fill={face}
+              stroke="#696867"
+              transform="rotate(-9 14 26)"
+            />
+            <path d="M16 24L109 9" stroke="#fff" strokeWidth="1.5" />
           </g>
         </>
       ) : kind === 'slide' ? (
         <>
-          {pin(20, 75, 31)}
-          {pin(55, 79, 32)}
-          {pin(90, 83, 33)}
-          <path d="M8 48l17-12 90 8v39L99 95 8 87Z" fill={brass} />
-          <path d="M8 49l90 8v38L8 87Z" fill={face} />
-          <path d="M8 48l17-12 90 8-17 13Z" fill="#f6f3e9" />
-          <path d="M26 47l9-8 61 6-9 8Z" fill="#111115" />
-          <path d="M10 79l88 8 16-11v7L98 95 10 87Z" fill="#302e2c" />
-          {[14, 79].map((x) => (
-            <g key={x} transform={'translate(' + x + ' ' + (x === 14 ? 51 : 57) + ')'}>
-              <path d="M0 0h13v15l-3 3H3l-3-3Z" fill={metal} stroke="#8e8677" />
-              <circle cx="6.5" cy="10" r="3.2" fill="#38332c" />
-            </g>
-          ))}
-          <path d="M31 73l40 3" stroke="#8b877d" strokeWidth="2" />
+          {[24, 60, 96].map((x) => pin(x, 78, 20))}
+          <rect x="4" y="31" width="112" height="57" rx="5" fill="#191a1d" />
+          <rect x="4" y="29" width="112" height="53" rx="5" fill={face} stroke="#827e74" />
+          <rect x="7" y="31" width="106" height="48" rx="4" fill={paint('lip')} opacity=".55" />
+          {rivet(15, 55, 4.5)}
+          {rivet(105, 55, 4.5)}
+          <rect
+            x="23"
+            y="39"
+            width="74"
+            height="33"
+            rx="4"
+            stroke="#f3f3ed"
+            strokeWidth="2"
+            fill="#141416"
+          />
+          <rect x="26" y="43" width="68" height="25" rx="3" fill={brass} opacity=".56" />
           <g className="ck-actuator">
-            <path d="M46 17l8-6 21 2v31l-9 8-20-3Z" fill={cap} />
-            <path d="M46 17l8-6 21 2-9 6Z" fill="#656568" />
-            <path d="M66 19l9-6v31l-9 8Z" fill="#101012" />
-            {[49, 53, 57, 61, 65].map((x) => (
-              <path key={x} d={'M' + x + ' 20v27'} stroke="#0c0c0d" strokeWidth="2" />
+            <rect x="47" y="37" width="26" height="37" rx="4" fill="#0a0a0b" />
+            <rect x="48" y="34" width="24" height="34" rx="4" fill="var(--c)" stroke="#303034" />
+            {[39, 45, 51, 57, 63].map((y) => (
+              <rect key={y} x="50" y={y} width="20" height="5" rx="1.3" fill={paint('lip')} />
             ))}
           </g>
         </>
       ) : (
         <>
-          {pin(34, 93, 21)}
-          {pin(60, 95, 22)}
-          {pin(85, 98, 21)}
-          <path d="M22 70l22-10 56 7v31l-20 11-58-8Z" fill={resin} />
-          <path d="M80 78l20-11v31l-20 11Z" fill="#121215" />
-          <path d="M22 70l22-10 56 7-20 11Z" fill={face} />
-          <path d="M25 72l52 7v23l-52-6Z" fill={kind === 'pull' ? '#25262a' : '#dad9cc'} />
-          <path d="M25 72l52 7m6 1 15-9" fill="none" stroke="#fff" opacity=".5" />
-          <path d="M40 77v15l7 1V78m13 2v15l8 1V81" fill={metal} />
-          <ellipse cx="61" cy="68" rx="29" ry="9" fill="#100a0444" />
           <path
-            d="M32 62l13-7h32l13 7v7l-12 6H45l-13-7Z"
-            fill={kind === 'pull' ? brass : metal}
-            stroke="#585148"
+            d="M19 18H101V102H19Z"
+            fill={resin}
+            stroke="#111"
+            strokeWidth="2"
+            strokeLinejoin="round"
           />
-          <path d="M32 62l13-7h32l13 7-13 6H45Z" fill={face} />
-          <path d="M45 48h32v14a16 4 0 0 1-32 0Z" fill={metal} />
-          {[48, 52, 56, 60].map((y) => (
-            <path key={y} d={'M45 ' + y + 'q14 6 32 0'} stroke="#5a554e" strokeWidth="1.6" fill="none" />
-          ))}
-          <ellipse cx="61" cy="48" rx="16" ry="5" fill={face} />
-          <ellipse cx="61" cy="48" rx="11" ry="3.7" fill="#191918" />
-          <g className="ck-actuator">
-            <path d="M54 48V15h14v33Z" fill={metal} />
-            {kind === 'pull' ? (
-              <>
-                <path d="M37 12h48l-5 12q-20 10-38 0Z" fill={cap} />
-                <ellipse cx="61" cy="12" rx="24" ry="8" fill="#37373a" />
-                <ellipse cx="61" cy="12" rx="13" ry="5.4" fill={brass} />
-                <ellipse cx="61" cy="12" rx="8.5" ry="3.7" fill="#1a1918" />
-              </>
-            ) : (
-              <>
-                <rect x="51" y="3" width="20" height="32" rx="6" fill={cap} />
-                <path d="M55 28V9q0-4 7-4" stroke="#fff" opacity=".46" fill="none" strokeWidth="2" />
-              </>
-            )}
-          </g>
+          <path d="M22 20h76v78H22Z" stroke="#999" strokeWidth="1" fill="none" />
+          {rivet(29, 28, 4)}
+          {rivet(91, 28, 4)}
+          {rivet(29, 92, 4)}
+          {rivet(91, 92, 4)}
+          <circle cx="60" cy="60" r="38" fill={metal} stroke="#161617" />
+          <path
+            d="M24 60L42 29H78L96 60L78 91H42Z"
+            fill={kind === 'pull' ? brass : face}
+            stroke="#7e7869"
+            strokeWidth="2"
+          />
+          <circle cx="60" cy="60" r="26" fill={shaft} stroke="#fff7e6" strokeWidth="2" />
+          <circle cx="60" cy="60" r="21" fill="#111114" stroke={metal} strokeWidth="4" />
+          {kind === 'pull' ? (
+            <g className="ck-actuator">
+              <circle cx="60" cy="59" r="30" fill={paint('key')} stroke="#171719" strokeWidth="2" />
+              <circle cx="60" cy="56" r="25" fill="var(--c)" stroke="#ffffff" strokeOpacity=".2" />
+              <circle cx="60" cy="56" r="16" fill={brass} />
+              <circle cx="60" cy="56" r="11" fill={paint('key')} />
+            </g>
+          ) : (
+            <>
+              <path className="ck-arm" d="M51 60V30H69V60Z" fill={metal} stroke="#332c26" />
+              <g className="ck-actuator">
+                <circle cx="60" cy="60" r="16" fill="var(--deep)" />
+                <circle cx="60" cy="57" r="15" fill={paint('key')} />
+                <path
+                  d="M49 52Q54 42 65 46"
+                  stroke="#fff"
+                  strokeOpacity=".58"
+                  strokeWidth="2.3"
+                  fill="none"
+                />
+              </g>
+            </>
+          )}
         </>
       )}
     </svg>
   )
 }
-
 function Press({ props: p, kind }: { props: PressProps; kind: keyof typeof surfaces }) {
   const [pressed, setPressed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
