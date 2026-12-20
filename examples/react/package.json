@@ -1,0 +1,1 @@
+{"name":"clicky-react-example","private":true,"type":"module","scripts":{"build":"node render.mjs"},"dependencies":{"@mushe/clicky":"file:../../public/clicky.tgz","react":"^18.3.1","react-dom":"^18.3.1"}}

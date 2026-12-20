@@ -1,0 +1,1 @@
+{"name":"clicky-next-example","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start"},"dependencies":{"@mushe/clicky":"file:../../public/clicky.tgz","next":"^16.5.3","react":"^19.0.0","react-dom":"^19.0.0"}}

@@ -1,0 +1,1 @@
+{"compilerOptions":{"jsx":"react-jsx","baseUrl":".","module":"esnext","moduleResolution":"bundler","target":"es2022","paths":{"@/*":["./*"]},"strict":true,"skipLibCheck":true},"include":["components"]}

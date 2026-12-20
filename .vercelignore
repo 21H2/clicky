@@ -1,0 +1,7 @@
+.env*
+.previous-builds/
+node_modules/
+dist/
+offline/
+website/
+.build/
