@@ -23,4 +23,18 @@ jobs:
       - run: npm run check:package
       - run: npm run test:registry
       - run: npm run test:examples
-      - run: npm publish ./public/clicky.tgz --dry-run --access public
+      - name: Verify the npm release archive
+        run: |
+          version=$(node -p "require('./package.json').version")
+          versions=$(npm view @mushe/clicky versions --json)
+          if jq -e --arg v "$version" 'index($v) != null' <<< "$versions"; then
+            # npm refuses even a dry run once the version is public.
+            # Compare the extracted files because gzip output varies by platform.
+            mkdir -p .build/{candidate,published}
+            archive=$(npm pack "@mushe/clicky@$version" --silent --ignore-scripts --pack-destination .build)
+            tar -xzf ".build/$archive" -C .build/published
+            tar -xzf public/clicky.tgz -C .build/candidate
+            diff -ru .build/published .build/candidate
+          else
+            npm publish ./public/clicky.tgz --dry-run --access public
+          fi
