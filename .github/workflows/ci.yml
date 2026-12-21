@@ -34,7 +34,9 @@ jobs:
             archive=$(npm pack "@mushe/clicky@$version" --silent --ignore-scripts --pack-destination .build)
             tar -xzf ".build/$archive" -C .build/published
             tar -xzf public/clicky.tgz -C .build/candidate
-            diff -ru .build/published .build/candidate
+            # The repository README can evolve independently after release.
+            cmp README.md .build/candidate/package/README.md
+            diff -ru --exclude=README.md .build/published .build/candidate
           else
             npm publish ./public/clicky.tgz --dry-run --access public
           fi

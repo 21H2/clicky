@@ -2,7 +2,7 @@
 
 Start with an issue describing the control, expected gesture, keyboard equivalent and the feedback it needs when muted. Include the browser, viewport and a small reproduction for bug reports. Keep recordings free of credentials and private information.
 
-Use Node 24 and npm. Run `npm ci`, `npx playwright install chromium` and `npm run dev`. The demo works without a key. To exercise the counter locally, use a separate test counter and configure the server variable in `.env.local`. Local interactions with a valid key can change the configured remote count. Never use a client-prefixed variable or include secrets in a fixture.
+Use Node 24 and npm. Run `npm ci`, `npx playwright install chromium` and `npm run dev`. The demo reads public npm download totals through the local server. It requires no credentials. Never include secrets in a fixture.
 
 ## Where to change things
 

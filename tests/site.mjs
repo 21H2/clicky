@@ -16,30 +16,13 @@ try {
   page.setDefaultTimeout(4500)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
-    if (
-      m.type() === 'error' &&
-      !m.text().startsWith('Failed to load resource: the server responded with a status of 429')
-    )
-      errors.push(m.text())
+    if (m.type() === 'error') errors.push(m.text())
   })
-  let writes = 0,
-    mode = 'normal',
-    store = 456789
-  await page.route('**/api/counter', async (route) => {
-    if (route.request().method() === 'POST') {
-      assert.equal(route.request().headers()['x-clicky'], '1')
-      writes++
-      if (mode === 'retry') {
-        mode = 'normal'
-        return route.fulfill({ status: 429, headers: { 'Retry-After': '1' }, json: { error: 'retry' } })
-      }
-      if (mode === 'lost') {
-        mode = 'normal'
-        return route.fulfill({ json: { count: null } })
-      }
-      store++
-    }
-    await route.fulfill({ json: { count: mode === 'stale' ? store - 10 : store } })
+  const requests = []
+  let downloads = 456789
+  await page.route('**/api/**', async (route) => {
+    requests.push([route.request().method(), new URL(route.request().url()).pathname])
+    await route.fulfill({ json: { count: downloads, through: '2026-12-20' } })
   })
   const paths = ['', 'controls/', ...catalog.map((c) => 'components/' + c.slug + '/')]
   const issues = new Set()
@@ -98,32 +81,24 @@ try {
   await page.goto(base, { waitUntil: 'networkidle' })
   const key = page.locator('.hero .ck-key').first()
   const count = page.locator('.counter b')
-  const start = store
-  mode = 'stale'
+  assert.equal(await count.innerText(), '456,789')
+  assert.match(await page.locator('.counter').getAttribute('aria-label'), /456,789 downloads on npm/)
+  assert.equal(await page.locator('.counter').getAttribute('href'), 'https://www.npmjs.com/package/@mushe/clicky')
+  assert.ok(requests.length >= paths.length)
+  assert.ok(requests.every(([method, path]) => method === 'GET' && path === '/api/downloads'))
+  const before = requests.length
   await key.click()
-  assert.equal(await count.innerText(), (start + 1).toLocaleString('en-US'))
-  mode = 'retry'
-  await key.click()
-  await page.waitForFunction(
-    () => document.querySelector('.counter').title === 'Global control interactions',
-  )
-  assert.equal(store, start + 2)
-  assert.equal(writes, 3)
+  await key.press('Space')
+  assert.equal(await count.innerText(), '456,789')
+  assert.equal(requests.length, before)
+  downloads = 1
   await page.reload({ waitUntil: 'networkidle' })
-  assert.equal(await count.innerText(), store.toLocaleString('en-US'))
-  mode = 'lost'
-  await key.click()
-  await page.waitForFunction(
-    () => document.querySelector('.counter').title === 'Some clicks could not be synced',
-  )
-  await key.click()
-  await page.waitForFunction(
-    () =>
-      window.performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/counter'))
-        .length >= 3,
-  )
-  assert.equal(writes, 5, 'ambiguous mutations must not be replayed')
-  assert.equal(store, start + 3)
+  assert.equal(await page.locator('.counter span').innerText(), 'download')
+  downloads = null
+  await page.reload({ waitUntil: 'networkidle' })
+  assert.equal(await count.innerText(), '–')
+  assert.match(await page.locator('.counter').getAttribute('aria-label'), /unavailable/)
+  downloads = 1234
   await page.goto(base + 'controls/', { waitUntil: 'networkidle' })
   assert.equal(await page.locator('.tile .ck').count(), 26)
   assert.equal(await page.locator('.tile select option,.tile:not(:has(select))').count(), 61)
@@ -246,7 +221,7 @@ try {
     isMobile: true,
     reducedMotion: 'reduce',
   })
-  await mobile.route('**/api/counter', (r) => r.fulfill({ json: { count: 1 } }))
+  await mobile.route('**/api/downloads', (r) => r.fulfill({ json: { count: 1, through: '2026-12-20' } }))
   await mobile.goto(base + 'controls/', { waitUntil: 'networkidle' })
   for (const material of ['prism', 'trace', 'jelly']) {
     await mobile.locator('.tile [data-material=' + material + ']').tap()
@@ -322,7 +297,7 @@ try {
   await flaps.press('ArrowUp')
   assert.equal(await flaps.getAttribute('aria-valuenow'), '25')
   console.log(
-    '19 initial HTML pages, 26 keyboard controls and 61 presets, counter, mobile touch and layout checks',
+    '19 initial HTML pages, 26 keyboard controls and 61 presets, npm downloads, mobile touch and layout checks',
   )
   console.log([...issues].join('\n'), errors.slice(0, 4))
   assert.equal(issues.size, 0)

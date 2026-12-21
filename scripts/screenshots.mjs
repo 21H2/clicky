@@ -8,7 +8,6 @@ const server = await preview({
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
-  await page.route('**/api/counter', (r) => r.fulfill({ status: 503, json: { error: 'Offline' } }))
   const visit = async (path) => {
     await page.goto(server.resolvedUrls.local[0] + path, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)

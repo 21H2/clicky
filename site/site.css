@@ -105,11 +105,11 @@ header.away:not(:focus-within) {
   font: 600 12px GeistMono;
   color: #18181b;
 }
-.counter i {
-  border-radius: 50%;
-  width: 8px;
-  height: 8px;
-  background: #10b981;
+.counter:hover {
+  background: #fafafa;
+}
+.counter svg {
+  color: #11825a;
 }
 .dark-button,
 .install {
@@ -947,7 +947,7 @@ html {
   scroll-padding-top: 72px;
 }
 .counter b {
-  min-width: 3ch;
+  min-width: 4ch;
   text-align: center;
 }
 @media (max-width: 470px) {
@@ -962,12 +962,6 @@ html {
   .piece {
     translate: none !important;
   }
-}
-
-.counter[data-connected='false'] i {
-  background: #929299;
-  box-shadow: none;
-  animation: none;
 }
 
 .preview:has(.ck-ipod) {

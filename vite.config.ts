@@ -3,13 +3,13 @@ import tailwind from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { readFileSync } from 'node:fs'
 import { notices } from './scripts/notices'
-import { localCounter } from './scripts/dev-api'
+import { localDownloads } from './scripts/dev-api'
 export default defineConfig(({ mode }) => {
   const offline = mode === 'offline'
   return {
     plugins: [
       tailwind(),
-      localCounter(),
+      localDownloads(),
       ...(offline
         ? [
             viteSingleFile(),

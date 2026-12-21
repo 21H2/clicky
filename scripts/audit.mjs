@@ -39,14 +39,13 @@ assert.deepEqual(
   [...pkg.files, 'LICENSE', 'README.md', 'package.json'].map((p) => 'package/' + p).sort(),
 )
 assert.deepEqual(readFileSync(pack), readFileSync('website/clicky.tgz'))
-assert.deepEqual(readFileSync('api/counter.js'), readFileSync('website/api/counter.js'))
+assert.deepEqual(readFileSync('api/downloads.js'), readFileSync('website/api/downloads.js'))
 for (const dir of ['website', 'offline', 'dist']) {
   for (const p of readdirSync(dir, { recursive: true }).filter(
     (p) => /\.(html|css|tsx?|json|js)$/.test(p) && !p.startsWith('.vercel/'),
   )) {
     const file = join(dir, p)
     if (
-      p !== 'api/counter.js' &&
       /COUNTER_API_TOKEN|counterapi\.dev|VERCEL_OIDC_TOKEN|\bclicki\.tgz\b|["']clicki(?:\/styles.css)?["']/.test(
         readFileSync(file, 'utf8'),
       )

@@ -409,10 +409,9 @@ export default function Footer() {
           <div className="p-6 text-sm leading-relaxed text-zinc-700">
             {modalTab === 'privacy' ? (
               <p>
-                Clicky remembers the sound setting in this browser. The hosted demo sends anonymous
-                increments to our server for a shared interaction count. Hosting providers may process
-                request data such as IP addresses. The installed controls run locally and never contact
-                the demo counter.
+                Clicky remembers your sound setting in this browser. The site displays public npm
+                download totals. Using the controls sends no interaction events. Hosting providers
+                may process request data such as IP addresses.
               </p>
             ) : modalTab === 'about' ? (
               <p>

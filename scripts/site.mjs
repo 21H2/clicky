@@ -156,7 +156,7 @@ write(
 )
 for (const file of ['r', 'registry.json', 'clicky.tgz', 'social.png', 'screenshots'])
   copy('public/' + file, file)
-copy('api/counter.js')
+copy('api/downloads.js')
 copy('LICENSE', 'license.txt')
 write('notices.txt', notices())
 write(

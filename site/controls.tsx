@@ -1,4 +1,4 @@
-import { useRef, createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import {
   WebButton,
   webButtonColors,
@@ -32,7 +32,7 @@ export const componentUrl = (slug: string) =>
 
 export const archive = __ARCHIVE__
 export const command = 'npm i @mushe/clicky'
-export const Session = createContext({ sound: true, hit: () => {} })
+export const Session = createContext({ sound: true })
 const webPresets = [
   {
     name: 'prism',
@@ -230,17 +230,7 @@ export function Control({
     label: ('key' in item && item.key ? item.key + ' · ' : '') + item.name + ' ' + item.type,
     sound: !silent && session.sound,
   }
-  const lastChange = useRef(-Infinity)
-  const hit = () => {
-    session.hit()
-    onValue?.(true)
-  }
-  const change = (value: number | boolean | string) => {
-    const time = performance.now()
-    if (typeof value !== 'number' || time - lastChange.current > 240) session.hit()
-    lastChange.current = time
-    onValue?.(value)
-  }
+  const hit = () => onValue?.(true)
   switch (item.type) {
     case 'WebButton':
       return (
@@ -249,23 +239,21 @@ export function Control({
         </WebButton>
       )
     case 'HazardSwitch':
-      return <HazardSwitch {...props} defaultChecked onChange={change} />
+      return <HazardSwitch {...props} defaultChecked onChange={onValue} />
     case 'Latch':
-      return <Latch {...props} defaultChecked onChange={change} />
+      return <Latch {...props} defaultChecked onChange={onValue} />
     case 'HoldPower':
-      return <HoldPower {...props} onChange={change} />
+      return <HoldPower {...props} onChange={onValue} />
     case 'ClickWheel':
-      return <ClickWheel {...props} onChange={change} onAction={change} />
+      return <ClickWheel {...props} onChange={onValue} onAction={onValue} />
     case 'Cassette':
-      return <Cassette {...props} onChange={change} />
+      return <Cassette {...props} onChange={onValue} />
     case 'PointStick':
       return (
         <PointStick
           {...props}
           onPress={hit}
           onMove={(x, y) => {
-            if ((x || y) && performance.now() - lastChange.current > 240) session.hit()
-            lastChange.current = performance.now()
             onValue?.(x.toFixed(1) + ', ' + y.toFixed(1))
           }}
         />
@@ -290,24 +278,24 @@ export function Control({
     case 'ArcadeButton':
       return <ArcadeButton {...props} onPress={hit} />
     case 'Rocker':
-      return <Rocker {...props} defaultChecked onChange={change} />
+      return <Rocker {...props} defaultChecked onChange={onValue} />
     case 'SilentSwitch':
-      return <SilentSwitch {...props} defaultChecked onChange={change} />
+      return <SilentSwitch {...props} defaultChecked onChange={onValue} />
     case 'Flaps':
-      return <Flaps {...props} defaultValue={50} onChange={change} />
+      return <Flaps {...props} defaultValue={50} onChange={onValue} />
     case 'Throttle':
-      return <Throttle {...props} defaultValue={64} onChange={change} />
+      return <Throttle {...props} defaultValue={64} onChange={onValue} />
     case 'Toggle':
-      return <Toggle {...props} defaultChecked onChange={change} />
+      return <Toggle {...props} defaultChecked onChange={onValue} />
     case 'Fader':
-      return <Fader {...props} defaultValue={64} onChange={change} />
+      return <Fader {...props} defaultValue={64} onChange={onValue} />
     case 'Dial':
       return (
         <Dial
           {...props}
           variant={'variant' in item ? item.variant : 'studio'}
           defaultValue={item.name === 'fan' ? 60 : 62}
-          onChange={change}
+          onChange={onValue}
         />
       )
   }

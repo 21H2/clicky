@@ -1,6 +1,6 @@
 import Footer from './footer'
 import { useEffect, useState } from 'react'
-import { useCounter } from './counter'
+import Downloads from './downloads'
 import { galleryUrl, docsUrl, homeUrl, offline } from './controls'
 import { ComponentPage, type RegistryFile } from './component'
 import { Links } from './links'
@@ -103,14 +103,10 @@ function Hero() {
 function Header({
   sound,
   toggle,
-  count,
-  status,
   home,
 }: {
   sound: boolean
   toggle: () => void
-  count: number | null
-  status: string
   home: boolean
 }) {
   const [open, setOpen] = useState(false)
@@ -162,17 +158,7 @@ function Header({
           <DownloadLink>Download</DownloadLink>
         </div>
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <div
-            className="counter"
-            data-connected={status === 'Global control interactions' || status === 'Syncing clicks'}
-            title={status}
-            aria-label={status}
-            role="group"
-          >
-            <i />
-            <b>{count === null ? '–' : count.toLocaleString('en-US')}</b>{' '}
-            <span>{count === 1 ? 'click' : 'clicks'}</span>
-          </div>
+          {!offline && <Downloads />}
           <button className="dark-button sound" onClick={toggle} aria-pressed={sound}>
             {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} Sound {sound ? 'on' : 'off'}
           </button>
@@ -276,7 +262,6 @@ function SoundCheck({ sound, toggle }: { sound: boolean; toggle: () => void }) {
 export function App({ path, files = [] }: { path: string; files?: RegistryFile[] }) {
   const [page, navigate] = useState('')
   const [sound, setSound] = useState(true)
-  const { count, status, hit } = useCounter()
   const component = path.startsWith('/components/') ? path.split('/')[2] : ''
   const gallery =
     path === '/controls/' || (offline && ['#controls', '#docs', '#props', '#license'].includes(page))
@@ -312,11 +297,11 @@ export function App({ path, files = [] }: { path: string; files?: RegistryFile[]
     setSound(!sound)
   }
   return (
-    <Session.Provider value={{ sound, hit }}>
+    <Session.Provider value={{ sound }}>
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <Header status={status} count={count} home={home} sound={sound} toggle={toggle} />
+      <Header home={home} sound={sound} toggle={toggle} />
       <main id="main" tabIndex={-1} className="overflow-x-clip">
         {home ? (
           <>
