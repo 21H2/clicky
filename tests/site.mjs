@@ -22,7 +22,16 @@ try {
   let downloads = 456789
   await page.route('**/api/**', async (route) => {
     requests.push([route.request().method(), new URL(route.request().url()).pathname])
-    await route.fulfill({ json: { count: downloads, through: '2026-12-20' } })
+    await route.fulfill({
+      json: {
+        count: downloads,
+        through: '2026-12-20',
+        npm: downloads > 100 ? downloads - 19 : downloads,
+        website: downloads > 100 ? 12 : 0,
+        shadcn: downloads > 100 ? 7 : 0,
+        since: '2026-12-20T20:56:37Z',
+      },
+    })
   })
   const paths = ['', 'controls/', ...catalog.map((c) => 'components/' + c.slug + '/')]
   const issues = new Set()
@@ -82,8 +91,14 @@ try {
   const key = page.locator('.hero .ck-key').first()
   const count = page.locator('.counter b')
   assert.equal(await count.innerText(), '456,789')
-  assert.match(await page.locator('.counter').getAttribute('aria-label'), /456,789 downloads on npm/)
-  assert.equal(await page.locator('.counter').getAttribute('href'), 'https://www.npmjs.com/package/@mushe/clicky')
+  assert.match(
+    await page.locator('.counter').getAttribute('aria-label'),
+    /456,789 downloads total .*456,770 npm .*12 website .*7 shadcn/,
+  )
+  assert.equal(
+    await page.locator('.counter').getAttribute('href'),
+    'https://www.npmjs.com/package/@mushe/clicky',
+  )
   assert.ok(requests.length >= paths.length)
   assert.ok(requests.every(([method, path]) => method === 'GET' && path === '/api/downloads'))
   const before = requests.length
@@ -122,15 +137,11 @@ try {
   ]) {
     const card = page.locator('.tile[data-preset="' + material + '"]')
     await card.getByRole('button', { name: /Customize/ }).click({ position: { x: 12, y: 12 } })
-    assert.ok(
-      (await page.locator('#customize pre').textContent()).includes('variant="' + material + '"'),
-    )
+    assert.ok((await page.locator('#customize pre').textContent()).includes('variant="' + material + '"'))
   }
   for (const picker of await page.locator('.tile select').all()) {
     const initial = await picker.inputValue()
-    for (const value of await picker
-      .locator('option')
-      .evaluateAll((nodes) => nodes.map((o) => o.value))) {
+    for (const value of await picker.locator('option').evaluateAll((nodes) => nodes.map((o) => o.value))) {
       await picker.selectOption(value)
       assert.equal(await picker.evaluate((el) => el.closest('.tile').dataset.preset), value)
       const code = await page.locator('#customize pre').textContent()
@@ -221,7 +232,9 @@ try {
     isMobile: true,
     reducedMotion: 'reduce',
   })
-  await mobile.route('**/api/downloads', (r) => r.fulfill({ json: { count: 1, through: '2026-12-20' } }))
+  await mobile.route('**/api/downloads', (r) =>
+    r.fulfill({ json: { count: 1, npm: 1, website: 0, shadcn: 0, through: '2026-12-20', since: null } }),
+  )
   await mobile.goto(base + 'controls/', { waitUntil: 'networkidle' })
   for (const material of ['prism', 'trace', 'jelly']) {
     await mobile.locator('.tile [data-material=' + material + ']').tap()
@@ -297,7 +310,7 @@ try {
   await flaps.press('ArrowUp')
   assert.equal(await flaps.getAttribute('aria-valuenow'), '25')
   console.log(
-    '19 initial HTML pages, 26 keyboard controls and 61 presets, npm downloads, mobile touch and layout checks',
+    '19 initial HTML pages, 26 keyboard controls and 61 presets, combined downloads, mobile touch and layout checks',
   )
   console.log([...issues].join('\n'), errors.slice(0, 4))
   assert.equal(issues.size, 0)

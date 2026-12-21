@@ -2,7 +2,7 @@
 
 Start with an issue describing the control, expected gesture, keyboard equivalent and the feedback it needs when muted. Include the browser, viewport and a small reproduction for bug reports. Keep recordings free of credentials and private information.
 
-Use Node 24 and npm. Run `npm ci`, `npx playwright install chromium` and `npm run dev`. The demo reads public npm download totals through the local server. It requires no credentials. Never include secrets in a fixture.
+Use Node 24 and npm. Run `npm ci`, `npm ci --prefix api`, `npx playwright install chromium` and `npm run dev`. Local development reads public npm totals and leaves production website and shadcn counts untouched. It requires no credentials. Never include secrets in a fixture.
 
 ## Where to change things
 

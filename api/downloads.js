@@ -1,3 +1,5 @@
+import { readTotals } from './_ledger.js'
+
 // npm's point endpoint accepts at most 18 months per query, inclusive.
 const firstDay = '2026-12-20'
 const name = '@mushe/clicky'
@@ -19,8 +21,13 @@ async function totals() {
     )
     if (!response.ok) throw new Error('npm unavailable')
     const data = await response.json()
-    if (data.package !== name || data.start !== start || data.end !== end ||
-        !Number.isSafeInteger(data.downloads) || data.downloads < 0)
+    if (
+      data.package !== name ||
+      data.start !== start ||
+      data.end !== end ||
+      !Number.isSafeInteger(data.downloads) ||
+      data.downloads < 0
+    )
       throw new Error('Invalid npm report')
     count += data.downloads
     if (!Number.isSafeInteger(count)) throw new Error('Invalid total')
@@ -28,7 +35,27 @@ async function totals() {
   snapshot = { report: { count, through }, time: Date.now() }
 }
 
-export default async function downloads(req, res) {
+async function npmDownloads() {
+  if (!snapshot || Date.now() - snapshot.time >= hour) {
+    pending ??= totals().finally(() => {
+      pending = undefined
+    })
+    try {
+      await pending
+    } catch {
+      if (!snapshot || Date.now() - snapshot.time > 48 * hour) {
+        throw new Error('No recent npm report')
+      }
+    }
+  }
+  return snapshot.report
+}
+
+export default function downloads(req, res) {
+  return report(req, res, readTotals)
+}
+
+export async function report(req, res, load) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'GET') {
@@ -36,19 +63,25 @@ export default async function downloads(req, res) {
     res.setHeader('Allow', 'GET')
     return res.end(JSON.stringify({ error: 'Method not allowed' }))
   }
-  if (!snapshot || Date.now() - snapshot.time >= hour) {
-    pending ??= totals().finally(() => { pending = undefined })
-    try {
-      await pending
-    } catch {
-      if (!snapshot || Date.now() - snapshot.time > 48 * hour) {
-        res.statusCode = 503
-        res.setHeader('Retry-After', '300')
-        return res.end(JSON.stringify({ error: 'Download statistics unavailable' }))
-      }
-    }
+  try {
+    const [npm, direct] = await Promise.all([npmDownloads(), load()])
+    const count = npm.count + direct.website + direct.shadcn
+    if (!Number.isSafeInteger(count)) throw new Error('Invalid total')
+    res.statusCode = 200
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=60')
+    res.end(
+      JSON.stringify({
+        count,
+        npm: npm.count,
+        through: npm.through,
+        website: direct.website,
+        shadcn: direct.shadcn,
+        since: direct.since,
+      }),
+    )
+  } catch {
+    res.statusCode = 503
+    res.setHeader('Retry-After', '60')
+    res.end(JSON.stringify({ error: 'Download statistics unavailable' }))
   }
-  res.statusCode = 200
-  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400')
-  res.end(JSON.stringify(snapshot.report))
 }

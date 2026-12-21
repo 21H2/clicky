@@ -8,6 +8,7 @@ From the Clicky directory with Node 24 and npm, run
 
 ```sh
 npm ci
+npm ci --prefix api
 npx playwright install chromium
 npm run build
 npm test
@@ -26,8 +27,10 @@ The release scan checks source, generated bundles, local archives and all reacha
 ## Downloads and hosting
 
 1. Confirm the existing Vercel project linked under `website/.vercel` and its primary domain. Use the Other preset and serve the generated `website` directory without a second build.
-2. The read-only `GET /api/downloads` function aggregates [npm download reports](https://github.com/npm/registry/blob/main/docs/download-counts.md) for `@mushe/clicky` since December 20, 2026. Reports cover complete UTC days. The endpoint caches successful results for an hour. No credentials are needed.
-3. After deployment, verify `curl -fsS https://clicky.umesh.lol/api/downloads` returns a numeric count and a date. Compare it with the header and confirm that activating controls leaves the count unchanged. The metric excludes direct site downloads and shadcn installs. If no report is available, the header displays a dash.
+2. The read-only `GET /api/downloads` returns the combined total and its three parts. [npm reports](https://github.com/npm/registry/blob/main/docs/download-counts.md) cover complete UTC days since December 20, 2026. The direct counts start at the earliest recoverable Vercel request history. The initial import found two archive responses and no component downloads, excluding a crawler and a registry index visit.
+3. Production routes `/clicky.tgz` and each component JSON through the delivery function. The registry index stays static. Count one archive delivery or shadcn CLI component delivery per file and client in a 30-second window. The CLI can download a file more than once during one add operation. File requests cannot establish that installation finished. Known crawlers, prefetches, HEAD, ranges and browser views of JSON are excluded.
+4. Keep the private Clicky Blob store linked to production only. The hosting integration provides server-side access. Preserve `download-totals.json` across releases. It holds counts, the coverage start, and salted receipt hashes pruned on the next write after expiry. No raw addresses are saved. The function checks the current ETag before writing and retries conflicts. A failed write can miss a download. File delivery continues independently.
+5. Confirm `curl -fsS https://clicky.umesh.lol/api/downloads` returns `count = npm + website + shadcn`. The edge caches the total for one minute and the header refreshes every five minutes. Use HEAD or a prefetch for production checks to avoid changing totals. Verify CLI installs against the local preview.
 
 ## Publish 0.4.0
 

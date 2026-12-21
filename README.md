@@ -117,6 +117,7 @@ In a checkout with Node 24 and npm, run the following from the project root. The
 
 ```sh
 npm ci
+npm ci --prefix api
 npm run build
 npm run test:examples
 npm run preview

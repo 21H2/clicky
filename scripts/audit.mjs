@@ -39,7 +39,8 @@ assert.deepEqual(
   [...pkg.files, 'LICENSE', 'README.md', 'package.json'].map((p) => 'package/' + p).sort(),
 )
 assert.deepEqual(readFileSync(pack), readFileSync('website/clicky.tgz'))
-assert.deepEqual(readFileSync('api/downloads.js'), readFileSync('website/api/downloads.js'))
+for (const file of ['downloads.js', '_ledger.js', '_delivery.js'])
+  assert.deepEqual(readFileSync('api/' + file), readFileSync('website/api/' + file))
 for (const dir of ['website', 'offline', 'dist']) {
   for (const p of readdirSync(dir, { recursive: true }).filter(
     (p) => /\.(html|css|tsx?|json|js)$/.test(p) && !p.startsWith('.vercel/'),

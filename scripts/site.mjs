@@ -124,13 +124,7 @@ try {
         : '',
       ...Object.entries(meta).map(
         ([n, v]) =>
-          '<meta ' +
-          (n.startsWith('og:') ? 'property' : 'name') +
-          '="' +
-          n +
-          '" content="' +
-          esc(v) +
-          '">',
+          '<meta ' + (n.startsWith('og:') ? 'property' : 'name') + '="' + n + '" content="' + esc(v) + '">',
       ),
       '<script type="application/ld+json">' +
         JSON.stringify(schema).replaceAll('<', '\\u003c') +
@@ -156,13 +150,31 @@ write(
 )
 for (const file of ['r', 'registry.json', 'clicky.tgz', 'social.png', 'screenshots'])
   copy('public/' + file, file)
-copy('api/downloads.js')
+for (const file of ['downloads.js', '_delivery.js', '_ledger.js']) copy('api/' + file)
+for (const file of ['package.json', 'package-lock.json']) copy('api/' + file, file)
+// Keep Vite preview static. In production these exact URLs are served by the download function.
+const deliveries = [['archive', 'clicky.tgz'], ...catalog.map(({ slug }) => [slug, 'r/' + slug + '.json'])]
+const payloads = Object.fromEntries(
+  deliveries.map(([key, file]) => [key, readFileSync('public/' + file).toString('base64')]),
+)
+write('api/_files.js', 'export default ' + JSON.stringify(payloads) + '\n')
+write(
+  'api/delivery.js',
+  `import files from './_files.js'
+import { serve } from './_delivery.js'
+export default (req, res) => serve(req, res, files)
+`,
+)
 copy('LICENSE', 'license.txt')
 write('notices.txt', notices())
 write(
   'vercel.json',
   JSON.stringify(
     {
+      rewrites: deliveries.map(([key, file]) => ({
+        source: '/' + file,
+        destination: '/api/delivery?item=' + key,
+      })),
       headers: [
         {
           source: '/assets/(.*)',
@@ -187,7 +199,10 @@ write(
     2,
   ),
 )
-write('.vercelignore', '.env*\n.git*\n')
+write(
+  '.vercelignore',
+  ['.env*', '.git*', 'node_modules/', ...deliveries.map(([, file]) => file), ''].join('\n'),
+)
 write('.gitignore', '.vercel\n.env*\n')
 // Only replace generated paths. Keep the existing Vercel project association.
 mkdirSync('website', { recursive: true })

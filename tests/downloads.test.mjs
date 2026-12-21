@@ -1,14 +1,25 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import handler from '../api/downloads.js'
+import { report as handler } from '../api/downloads.js'
 
-async function request(method = 'GET') {
+async function request(
+  method = 'GET',
+  load = async () => ({
+    website: 9,
+    shadcn: 7,
+    since: '2026-12-20T20:56:37Z',
+  }),
+) {
   const response = {
     headers: {},
-    setHeader(name, value) { this.headers[name] = value },
-    end(body) { this.data = JSON.parse(body) },
+    setHeader(name, value) {
+      this.headers[name] = value
+    },
+    end(body) {
+      this.data = JSON.parse(body)
+    },
   }
-  await handler({ method }, response)
+  await handler({ method }, response, load)
   return response
 }
 
@@ -30,7 +41,8 @@ test('npm download totals are read-only, cached and never include partial or inv
     if (use === 'error') throw new Error('upstream detail')
     return Response.json({
       package: use === 'other' ? '@other/item' : '@mushe/clicky',
-      start, end: use === 'partial' ? start : end,
+      start,
+      end: use === 'partial' ? start : end,
       downloads: use === 'valid' ? 71 : use === 'negative' ? -1 : 0,
     })
   })
@@ -46,9 +58,21 @@ test('npm download totals are read-only, cached and never include partial or inv
   calls.length = 0
   const [a, b] = await Promise.all([request(), request()])
   assert.equal(a.statusCode, 200)
-  assert.match(a.headers['Cache-Control'], /s-maxage=3600/)
-  assert.deepEqual(a.data, { count: 1169, through: '2027-01-02' })
+  assert.match(a.headers['Cache-Control'], /s-maxage=60/)
+  assert.deepEqual(a.data, {
+    count: 1185,
+    npm: 1169,
+    website: 9,
+    shadcn: 7,
+    through: '2027-01-02',
+    since: '2026-12-20T20:56:37Z',
+  })
   assert.deepEqual(b.data, a.data)
+  const failure = await request('GET', async () => {
+    throw new Error('private')
+  })
+  assert.equal(failure.statusCode, 503)
+  assert.deepEqual(failure.data, { error: 'Download statistics unavailable' })
   assert.deepEqual((await request()).data, a.data)
   assert.deepEqual(calls, ['2026-12-20:2026-12-31', '2027-01-01:2027-01-02'])
   use = 'limited'
