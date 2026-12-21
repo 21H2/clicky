@@ -1,4 +1,5 @@
 import Footer from './footer'
+import githubMark from './github.svg'
 import { useEffect, useState } from 'react'
 import Downloads from './downloads'
 import { galleryUrl, docsUrl, homeUrl, offline } from './controls'
@@ -100,6 +101,22 @@ function Hero() {
     </div>
   )
 }
+function ViewSource({ compact = false }: { compact?: boolean }) {
+  return (
+    <a
+      className={compact ? 'source-link source-compact' : 'source-link'}
+      href="https://github.com/21H2/clicky"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="View source on GitHub (opens in a new tab)"
+      title="View source on GitHub"
+    >
+      <img src={githubMark} width="17" height="17" alt="" />
+      {!compact && 'View source'}
+    </a>
+  )
+}
+
 function Header({
   sound,
   toggle,
@@ -156,9 +173,11 @@ function Header({
           </a>
           <a href={docsUrl}>Docs</a>
           <DownloadLink>Download</DownloadLink>
+          <ViewSource />
         </div>
         <div className="flex items-center gap-2 sm:gap-2.5">
           {!offline && <Downloads />}
+          <ViewSource compact />
           <button className="dark-button sound" onClick={toggle} aria-pressed={sound}>
             {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} Sound {sound ? 'on' : 'off'}
           </button>

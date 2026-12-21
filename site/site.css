@@ -82,6 +82,47 @@ header.away:not(:focus-within) {
   background: #f4f4f5;
   color: #18181b;
 }
+.nav-links .source-link,
+.source-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  height: 35px;
+  padding: 0 12px;
+  border: 1px solid #dedee2;
+  border-radius: 12px;
+  background: white;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 -2px 2px #18181b05, 0 1px 2px #18181b0d;
+  transition: background 150ms, box-shadow 150ms;
+}
+.nav-links .source-link:hover,
+.source-compact:hover {
+  background: #fafafa;
+  box-shadow: 0 2px 5px #18181b14;
+}
+.nav-links .source-link:active,
+.source-compact:active {
+  box-shadow: inset 0 1px 3px #18181b1c;
+}
+.source-compact {
+  display: none;
+}
+@media (min-width: 768px) and (max-width: 939px) {
+  .nav-links a {
+    padding-inline: 7px;
+  }
+  .nav-links {
+    gap: 2px;
+  }
+  header .counter span {
+    display: none;
+  }
+}
 .nav-links small,
 .tabs small {
   padding: 1px 6px;
@@ -425,6 +466,14 @@ footer [data-piece] .ck:active {
   .nav-links {
     display: none;
   }
+  .source-compact {
+    display: inline-flex;
+    width: 35px;
+    padding: 0;
+  }
+  .nav-links.open + div .source-compact {
+    visibility: hidden;
+  }
   .nav-links.open {
     display: flex;
     position: absolute;
@@ -455,6 +504,11 @@ footer [data-piece] .ck:active {
   .counter {
     padding: 0 8px;
     height: 31px;
+  }
+  .source-compact {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
   }
   .dark-button.sound {
     min-width: auto;

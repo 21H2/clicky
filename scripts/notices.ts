@@ -11,6 +11,7 @@ const licenses = [
 export function notices() {
   return [
     readFileSync('LICENSE', 'utf8'),
+    '@primer/octicons (GitHub mark)\n' + readFileSync('site/OCTICONS-LICENSE.txt', 'utf8'),
     ...licenses.map((pkg) => pkg + '\n' + readFileSync('node_modules/' + pkg + '/LICENSE', 'utf8')),
   ].join('\n\n')
 }

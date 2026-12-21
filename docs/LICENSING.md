@@ -8,6 +8,7 @@ The [project license](../LICENSE) retains the original copyright and MIT permiss
 | Controls, illustration surfaces, brand graphics and audio | Local CSS, inline shapes, browser text glyphs and original Web Audio synthesis | Project MIT. No downloaded hardware artwork, proprietary device icons, sticker pack, audio recordings or external sample files were found in the shipping surfaces. |
 | Preview card and screenshots | [Rendered locally](../scripts/screenshots.mjs) from the showcase | Retain these credits with redistributed showcase assets. |
 | Geist and Geist Mono Latin variable webfonts | [Geist Project Authors](https://github.com/vercel/geist-font), SIL OFL 1.1, via Fontsource | Unmodified WOFF2 assets. The original [Geist](../site/FONT-LICENSE.txt) and [Mono](../site/MONO-LICENSE.txt) licenses are in the gallery and notice bundle. No font files in npm or registry items. |
+| GitHub mark | [Primer Octicons 19.44.0](https://github.com/primer/octicons), MIT | The unmodified mark links to Clicky’s repository. Its [license](../site/OCTICONS-LICENSE.txt) ships with the site and offline notices. |
 | Interface icons | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE), ISC with MIT for included Feather artwork | The full installed package license covers both sets. |
 | Browser runtime and generated utility styles | React, React DOM, Scheduler and Tailwind CSS, MIT | Installed license texts are bundled with the showcase. React and React DOM are peer dependencies of the library. |
 

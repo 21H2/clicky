@@ -50,7 +50,7 @@ export default function Downloads() {
     ? number +
       ' ' +
       label +
-      ' total · ' +
+      ' tracked · ' +
       report.npm.toLocaleString('en-US') +
       ' npm through ' +
       report.through +

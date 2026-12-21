@@ -55,6 +55,11 @@ try {
       assert.ok(html.includes('data-source=') && html.includes('shadcn@latest add'))
     await page.goto(base + path, { waitUntil: 'networkidle' })
     assert.equal(await page.locator('h1').count(), 1)
+    const source = page.locator('header').getByRole('link', { name: /View source on GitHub/ })
+    assert.equal(await source.count(), 1)
+    assert.equal(await source.getAttribute('href'), 'https://github.com/21H2/clicky')
+    assert.equal(await source.getAttribute('target'), '_blank')
+    assert.ok(await source.locator('img').evaluate((img) => img.naturalWidth > 0))
     assert.ok((await page.evaluate(() => window.shifts)) < 0.1, 'Layout shift on ' + path)
     if (path.startsWith('components')) {
       assert.equal(await page.locator('pre[data-source]').count(), 3)
@@ -93,7 +98,7 @@ try {
   assert.equal(await count.innerText(), '456,789')
   assert.match(
     await page.locator('.counter').getAttribute('aria-label'),
-    /456,789 downloads total .*456,770 npm .*12 website .*7 shadcn/,
+    /456,789 downloads tracked .*456,770 npm .*12 website .*7 shadcn/,
   )
   assert.equal(
     await page.locator('.counter').getAttribute('href'),
@@ -236,6 +241,11 @@ try {
     r.fulfill({ json: { count: 1, npm: 1, website: 0, shadcn: 0, through: '2026-12-20', since: null } }),
   )
   await mobile.goto(base + 'controls/', { waitUntil: 'networkidle' })
+  const mobileSource = mobile.locator('header').getByRole('link', { name: /View source on GitHub/ })
+  assert.ok(await mobileSource.isVisible())
+  await mobile.locator('header').getByRole('button', { name: 'Menu' }).tap()
+  assert.equal(await mobileSource.innerText(), 'View source')
+  await mobile.locator('header').getByRole('button', { name: 'Menu' }).tap()
   for (const material of ['prism', 'trace', 'jelly']) {
     await mobile.locator('.tile [data-material=' + material + ']').tap()
     assert.equal(await mobile.locator('#customize .ck-web').getAttribute('data-material'), material)
