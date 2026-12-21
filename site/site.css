@@ -82,42 +82,27 @@ header.away:not(:focus-within) {
   background: #f4f4f5;
   color: #18181b;
 }
-.nav-links .source-link,
-.source-compact {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  white-space: nowrap;
+.source-link {
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
   height: 35px;
-  padding: 0 12px;
-  border: 1px solid #dedee2;
+  border: 1px solid #e4e4e7;
   border-radius: 12px;
   background: white;
-  color: #18181b;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: inset 0 -2px 2px #18181b05, 0 1px 2px #18181b0d;
+  box-shadow: 0 1px 2px #0001;
   transition: background 150ms, box-shadow 150ms;
 }
-.nav-links .source-link:hover,
-.source-compact:hover {
+.source-link:hover {
   background: #fafafa;
   box-shadow: 0 2px 5px #18181b14;
 }
-.nav-links .source-link:active,
-.source-compact:active {
+.source-link:active {
   box-shadow: inset 0 1px 3px #18181b1c;
 }
-.source-compact {
-  display: none;
-}
-@media (min-width: 768px) and (max-width: 939px) {
+@media (min-width: 768px) and (max-width: 879px) {
   .nav-links a {
-    padding-inline: 7px;
-  }
-  .nav-links {
-    gap: 2px;
+    padding-inline: 8px;
   }
   header .counter span {
     display: none;
@@ -466,14 +451,6 @@ footer [data-piece] .ck:active {
   .nav-links {
     display: none;
   }
-  .source-compact {
-    display: inline-flex;
-    width: 35px;
-    padding: 0;
-  }
-  .nav-links.open + div .source-compact {
-    visibility: hidden;
-  }
   .nav-links.open {
     display: flex;
     position: absolute;
@@ -505,7 +482,7 @@ footer [data-piece] .ck:active {
     padding: 0 8px;
     height: 31px;
   }
-  .source-compact {
+  .source-link {
     width: 31px;
     height: 31px;
     border-radius: 10px;
@@ -635,7 +612,7 @@ body {
   background: #f4f4f5;
 }
 .tabs button[aria-pressed='true'],
-.pm button[aria-pressed='true'] {
+.pm button[aria-selected='true'] {
   background: #18181b;
   color: white;
 }
@@ -731,6 +708,7 @@ body {
   margin-bottom: 12px;
 }
 #docs > h3 {
+  scroll-margin-top: 12px;
   margin-top: 36px;
 }
 #docs h3 small {
@@ -743,8 +721,47 @@ body {
   font-size: 15px;
   line-height: 1.7;
 }
+.installer {
+  margin: 20px 0;
+}
 .pm {
-  margin: 20px 0 12px;
+  margin-bottom: 10px;
+}
+.installer .line code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.installer .plain {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.install-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-top: 5px;
+  padding-inline: 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #52525b;
+}
+.install-note .plain {
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .pm {
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .pm button {
+    padding-inline: clamp(6px, 1.8vw, 10px);
+  }
+  .install-note .plain {
+    padding-inline: 0;
+  }
 }
 .line,
 .codebox > div {
@@ -890,10 +907,13 @@ body {
     font-size: 0.86em;
   }
 }
-@media (max-width: 380px) {
-  .counter {
-    display: none;
+@media (max-width: 410px) {
+  .dark-button.sound {
+    width: 31px;
+    padding: 0;
   }
+}
+@media (max-width: 380px) {
   .install {
     min-width: 0;
     padding-inline: 12px;
@@ -966,12 +986,6 @@ body {
   max-width: 72ch;
   line-height: 1.7;
   margin: 14px 0;
-}
-.guide .line {
-  margin-top: 12px;
-}
-.guide .line code {
-  overflow-wrap: anywhere;
 }
 .guide details {
   border-top: 1px solid #e4e4e7;

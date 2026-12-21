@@ -94,17 +94,17 @@ function Hero() {
               <span key={k}>{k}</span>
             ))}
           </div>
-          <strong className="text-neutral-800 font-medium text-sm">{presets.length}</strong> tactile
-          presets for React
+          <strong className="text-neutral-800 font-medium text-sm">{presets.length}</strong> tactile presets
+          for React
         </a>
       </section>
     </div>
   )
 }
-function ViewSource({ compact = false }: { compact?: boolean }) {
+function ViewSource() {
   return (
     <a
-      className={compact ? 'source-link source-compact' : 'source-link'}
+      className="source-link"
       href="https://github.com/21H2/clicky"
       target="_blank"
       rel="noopener noreferrer"
@@ -112,20 +112,11 @@ function ViewSource({ compact = false }: { compact?: boolean }) {
       title="View source on GitHub"
     >
       <img src={githubMark} width="17" height="17" alt="" />
-      {!compact && 'View source'}
     </a>
   )
 }
 
-function Header({
-  sound,
-  toggle,
-  home,
-}: {
-  sound: boolean
-  toggle: () => void
-  home: boolean
-}) {
+function Header({ sound, toggle, home }: { sound: boolean; toggle: () => void; home: boolean }) {
   const [open, setOpen] = useState(false)
   const [scroll, setScroll] = useState(0)
   useEffect(() => {
@@ -173,13 +164,13 @@ function Header({
           </a>
           <a href={docsUrl}>Docs</a>
           <DownloadLink>Download</DownloadLink>
-          <ViewSource />
         </div>
         <div className="flex items-center gap-2 sm:gap-2.5">
           {!offline && <Downloads />}
-          <ViewSource compact />
+          <ViewSource />
           <button className="dark-button sound" onClick={toggle} aria-pressed={sound}>
-            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} Sound {sound ? 'on' : 'off'}
+            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            <span className="max-[411px]:sr-only">Sound {sound ? 'on' : 'off'}</span>
           </button>
           <button
             className="md:hidden p-1"
@@ -199,8 +190,8 @@ function SoundCheck({ sound, toggle }: { sound: boolean; toggle: () => void }) {
     <section id="sound-check" className="mx-auto max-w-6xl px-6 pt-12 pb-24 text-center scroll-mt-12">
       <h2 className="text-4xl sm:text-5xl tracking-tight">Sound check.</h2>
       <p className="mx-auto max-w-xl mt-5 text-lg sm:text-xl text-zinc-600">
-        Try a soft drum pad, a double shutter click and a ringing desk bell. Hold a key to hear the
-        spring when you let go.
+        Try a soft drum pad, a double shutter click and a ringing desk bell. Hold a key to hear the spring
+        when you let go.
       </p>
       <div className="flex flex-wrap gap-y-6 my-10 max-w-[840px] mx-auto justify-center">
         {[
@@ -303,8 +294,7 @@ export function App({ path, files = [] }: { path: string; files?: RegistryFile[]
   }, [path])
   useEffect(() => {
     if (!page) return
-    if (offline)
-      document.title = home ? 'Clicky — Tactile presets for React' : 'Controls & Docs — Clicky'
+    if (offline) document.title = home ? 'Clicky — Tactile presets for React' : 'Controls & Docs — Clicky'
     const dest = document.getElementById(page.slice(1))
     if (dest) dest.scrollIntoView()
     else if (offline) window.scrollTo(0, 0)

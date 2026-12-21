@@ -176,8 +176,8 @@ try {
     await button.click()
     const animating = await button
       .locator('.ck-web-accent')
-      .evaluate((el) =>
-        el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length,
+      .evaluate(
+        (el) => el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length,
       )
     assert.equal(animating, material === 'prism' ? 9 : 1)
   }
@@ -237,8 +237,21 @@ try {
   assert.match(await page.locator('.codebox pre').innerText(), /size=\{112\}/)
   await page.locator('.codebox button').click()
   await page.getByText('Copied!', { exact: true }).waitFor()
-  await page.getByRole('button', { name: 'pnpm' }).click()
-  assert.equal(await page.locator('.line code').innerText(), 'pnpm add @mushe/clicky')
+  const command = page.getByRole('tabpanel').locator('code')
+  assert.equal(await command.innerText(), 'npx shadcn@latest add https://clicky.umesh.lol/r/toggle.json')
+  assert.match(await editor.locator('pre').innerText(), /@\/components\/clicky-toggle/)
+  await page.getByRole('tab', { name: 'pnpm' }).click()
+  assert.equal(await command.innerText(), 'pnpm add @mushe/clicky')
+  assert.match(await editor.locator('pre').innerText(), /@mushe\/clicky\/styles.css/)
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await command.innerText(), 'yarn add @mushe/clicky')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await command.innerText(), 'bun add @mushe/clicky')
+  await page.keyboard.press('Home')
+  assert.equal(await command.innerText(), 'npm i @mushe/clicky')
+  await page.keyboard.press('End')
+  assert.match(await command.innerText(), /toggle\.json$/)
+  assert.match(await editor.locator('pre').innerText(), /size=\{112\}/)
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.tools a').click()])
   assert.equal(file.suggestedFilename(), 'clicky.tgz')
   assert.deepEqual(

@@ -2,20 +2,12 @@ import { useContext, useState } from 'react'
 import { ArrowUpRight, Download, Search, SlidersHorizontal } from 'lucide-react'
 import { Control, CopyButton, DownloadLink, Session, getPreset, presets, type Preset } from './controls'
 import catalog from './catalog.json'
+import { Install, importsFor, type Method } from './install'
 import { Links } from './links'
 import geist from './FONT-LICENSE.txt?raw'
 import mono from './MONO-LICENSE.txt?raw'
 import license from '../LICENSE?raw'
-const categories = [
-  'All controls',
-  'Keys',
-  'Buttons',
-  'Switches',
-  'Dials',
-  'Faders',
-  'Levers',
-  'Devices',
-]
+const categories = ['All controls', 'Keys', 'Buttons', 'Switches', 'Dials', 'Faders', 'Levers', 'Devices']
 const groups = {
   WebButton: 2,
   Keycap: 1,
@@ -35,12 +27,11 @@ const groups = {
   Cassette: 7,
   HazardSwitch: 3,
 }
-const managers = ['npm', 'pnpm', 'yarn', 'bun']
-function snippet(item: Preset, size: number, color: string, sound: boolean, text: string) {
+function snippet(item: Preset, size: number, color: string, sound: boolean, text: string, method: Method) {
+  const imports = importsFor(item.type, method)
   if (item.type === 'WebButton')
     return `"use client"
-import { WebButton } from "@mushe/clicky"
-import "@mushe/clicky/styles.css"
+${imports}
 
 export default function Example() {
   return (
@@ -90,8 +81,7 @@ export default function Example() {
           ? 'onChange={value => console.log(value)}'
           : 'onPress={() => console.log("Pressed")}'
   return `"use client"
-import { ${type} } from "@mushe/clicky"
-import "@mushe/clicky/styles.css"
+${imports}
 
 export default function Example() {
   return (
@@ -104,7 +94,7 @@ export default function Example() {
   )
 }`
 }
-export function Editor({ item }: { item: Preset }) {
+export function Editor({ item, method }: { item: Preset; method: Method }) {
   const web = item.type === 'WebButton'
   const [customSize, setSize] = useState<number>()
   const size = customSize ?? (web && item.name !== 'prism' ? 44 : 80)
@@ -115,7 +105,7 @@ export function Editor({ item }: { item: Preset }) {
   const { sound } = useContext(Session)
   const range = groups[item.type] > 3
   const switched = groups[item.type] === 3
-  const code = snippet(item, size, color, sound, text.trim())
+  const code = snippet(item, size, color, sound, text.trim(), method)
   const feedback =
     item.type === 'HoldPower'
       ? value === undefined
@@ -188,7 +178,7 @@ export function Editor({ item }: { item: Preset }) {
       <div className="codebox">
         <div>
           Example.tsx
-          <CopyButton className="plain" value={code}>
+          <CopyButton key={code} className="plain" value={code}>
             Copy
           </CopyButton>
         </div>
@@ -197,16 +187,7 @@ export function Editor({ item }: { item: Preset }) {
     </div>
   )
 }
-const featured = [
-  'WebButton',
-  'Keycap',
-  'ArcadeButton',
-  'Dial',
-  'Toggle',
-  'PushButton',
-  'Rocker',
-  'Fader',
-]
+const featured = ['WebButton', 'Keycap', 'ArcadeButton', 'Dial', 'Toggle', 'PushButton', 'Rocker', 'Fader']
 const families = Array.from(new Set(presets.map((p) => p.type)))
   .sort((a, b) => (featured.indexOf(a) + 1 || 100) - (featured.indexOf(b) + 1 || 100))
   .map((type) => ({
@@ -245,7 +226,7 @@ export default function Gallery() {
   const [tab, select] = useState(0)
   const [search, query] = useState('')
   const [choice, choose] = useState('prism')
-  const [pm, setPM] = useState(0)
+  const [method, setMethod] = useState<Method>()
   const item = getPreset(choice)
   const [selected, setSelected] = useState<Record<string, string>>({})
   function pick(name: string) {
@@ -277,10 +258,10 @@ export default function Gallery() {
     if (search) query('')
     pick(name)
   }
-  const install = managers[pm] + (pm === 0 ? ' i' : ' add') + ' @mushe/clicky'
   function edit(name: string) {
     pick(name)
-    document.getElementById('customize')?.scrollIntoView({ block: 'start' })
+    setMethod((current) => current ?? 'shadcn')
+    document.getElementById('install')?.scrollIntoView({ block: 'start' })
     document.getElementById('preset')?.focus({ preventScroll: true })
   }
   return (
@@ -373,7 +354,7 @@ export default function Gallery() {
       <section id="docs">
         <h2>Usage</h2>
         <p>Add tactile controls to a React or Next.js app.</p>
-        <h3>
+        <h3 id="install">
           <small>01</small>Install
         </h3>
         <p>
@@ -381,19 +362,7 @@ export default function Gallery() {
           <DownloadLink className="underline">download clicky.tgz</DownloadLink> and run{' '}
           <code>npm i ./clicky.tgz</code> from its folder.
         </p>
-        <div className="pm">
-          {managers.map((m, i) => (
-            <button key={m} aria-pressed={pm === i} onClick={() => setPM(i)}>
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="line">
-          <code>{install}</code>
-          <CopyButton className="plain" value={install}>
-            Copy
-          </CopyButton>
-        </div>
+        <Install type={item.type} method={method ?? 'npm'} onChange={setMethod} />
         <div id="customize">
           <h3>
             <small>02</small>Use
@@ -422,7 +391,11 @@ export default function Gallery() {
               />
             )}
           </div>
-          <Editor item={item} key={item.type === 'WebButton' ? item.type : choice} />
+          <Editor
+            method={method ?? 'npm'}
+            item={item}
+            key={item.type === 'WebButton' ? item.type : choice}
+          />
         </div>
         <section id="props">
           <h3>

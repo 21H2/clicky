@@ -18,6 +18,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
   const requests = []
   let downloads = 456789
   await page.route('**/api/**', async (route) => {
@@ -62,6 +63,22 @@ try {
     assert.ok(await source.locator('img').evaluate((img) => img.naturalWidth > 0))
     assert.ok((await page.evaluate(() => window.shifts)) < 0.1, 'Layout shift on ' + path)
     if (path.startsWith('components')) {
+      const slug = path.split('/')[1]
+      const name = catalog.find((entry) => entry.slug === slug).name
+      const cmd = 'npx shadcn@latest add https://clicky.umesh.lol/r/' + slug + '.json'
+      const local = 'import { ' + name + ' } from "@/components/clicky-' + slug + '"'
+      const panel = page.getByRole('tabpanel')
+      assert.equal(await panel.locator('code').innerText(), cmd)
+      assert.ok((await page.locator('.editor pre').innerText()).includes(local))
+      assert.ok(!(await page.locator('.editor pre').innerText()).includes('@mushe/clicky'))
+      await panel.getByRole('button').click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), cmd)
+      await page.getByRole('button', { name: 'Copy import for ' + name }).click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), local)
+      await page.getByRole('tab', { name: 'pnpm' }).click()
+      assert.equal(await panel.locator('code').innerText(), 'pnpm add @mushe/clicky')
+      assert.ok((await page.locator('.editor pre').innerText()).includes('@mushe/clicky/styles.css'))
+      await page.getByRole('tab', { name: 'shadcn' }).click()
       assert.equal(await page.locator('pre[data-source]').count(), 3)
       await page.locator('details summary').first().click()
       await page.locator('details .plain').first().click()
@@ -84,7 +101,11 @@ try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 850 })
       const tooWide = await page.evaluate(() =>
-        [...document.querySelectorAll('body,main,.editor,.gallery,.guide,.tile,.bar,.line,.preview,nav')]
+        [
+          ...document.querySelectorAll(
+            'body,main,.editor,.gallery,.guide,.tile,.bar,.pm,.line,.preview,nav',
+          ),
+        ]
           .filter((e) => e.scrollWidth > e.clientWidth + 2)
           .map((e) => e.className),
       )
@@ -151,6 +172,11 @@ try {
       assert.equal(await picker.evaluate((el) => el.closest('.tile').dataset.preset), value)
       const code = await page.locator('#customize pre').textContent()
       const component = await picker.evaluate((el) => el.closest('.tile').dataset.component)
+      const slug = catalog.find((entry) => entry.name === component).slug
+      assert.equal(
+        await page.getByRole('tabpanel').locator('code').innerText(),
+        'npx shadcn@latest add https://clicky.umesh.lol/r/' + slug + '.json',
+      )
       assert.ok(code.includes(component === 'WebButton' ? 'variant="' + value + '"' : value + ' '))
     }
     await picker.selectOption(initial)
@@ -244,7 +270,8 @@ try {
   const mobileSource = mobile.locator('header').getByRole('link', { name: /View source on GitHub/ })
   assert.ok(await mobileSource.isVisible())
   await mobile.locator('header').getByRole('button', { name: 'Menu' }).tap()
-  assert.equal(await mobileSource.innerText(), 'View source')
+  assert.ok(await mobileSource.isVisible())
+  assert.ok(await mobile.locator('header .counter + .source-link').isVisible())
   await mobile.locator('header').getByRole('button', { name: 'Menu' }).tap()
   for (const material of ['prism', 'trace', 'jelly']) {
     await mobile.locator('.tile [data-material=' + material + ']').tap()

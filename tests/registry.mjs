@@ -1,7 +1,8 @@
 import { preview } from 'vite'
+import { chromium } from 'playwright'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { cpSync, readFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const run = promisify(execFile)
@@ -31,6 +32,20 @@ try {
     )
     assert.ok(!tsx.includes('@mushe/clicky'))
     assert.ok(tsx.includes('Samiran De') && tsx.includes('Umesh Sharma'), 'license')
+  }
+  // Compile the exact shadcn example shipped in each page against the CLI-installed files.
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  try {
+    const page = await browser.newPage({ javaScriptEnabled: false })
+    for (const { name } of index.items) {
+      const html = readFileSync('website/components/' + name + '/index.html', 'utf8')
+      await page.setContent(html)
+      const example = await page.locator('.editor pre').textContent()
+      assert.ok(example.includes('@/components/clicky-' + name))
+      writeFileSync(dir + '/components/example-' + name + '.tsx', example)
+    }
+  } finally {
+    await browser.close()
   }
   await run(tsc, ['--noEmit'], { cwd: dir })
   console.log('17 installed shadcn components passed TypeScript')

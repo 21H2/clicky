@@ -2,16 +2,16 @@ import { useState } from 'react'
 import catalog from './catalog.json'
 import { CopyButton, galleryUrl, presets, getPreset } from './controls'
 import { Editor } from './gallery'
+import { Install, type Method } from './install'
 import { Links } from './links'
 export type RegistryFile = { path: string; content: string }
 export function ComponentPage({ slug, files }: { slug: string; files: RegistryFile[] }) {
   const entry = catalog.find((c) => c.slug === slug)
   const [name, choose] = useState(entry?.preset ?? '')
+  const [method, setMethod] = useState<Method>('shadcn')
   if (!entry) return <a href={galleryUrl}>Browse all controls</a>
+  const item = getPreset(name)
   const variants = presets.filter((p) => p.type === entry.name)
-  const url = 'https://clicky.umesh.lol/r/' + slug + '.json'
-  const cli = 'npx shadcn@latest add ' + url
-  const example = 'import { ' + entry.name + ' } from "@/components/clicky-' + slug + '"'
   return (
     <article className="guide mx-auto max-w-4xl px-5 pt-28">
       <a className="text-sm text-zinc-600" href={galleryUrl}>
@@ -21,6 +21,7 @@ export function ComponentPage({ slug, files }: { slug: string; files: RegistryFi
         {entry.name} <span>for React</span>
       </h1>
       <p>{entry.description}</p>
+      <Install type={item.type} method={method} onChange={setMethod} />
       {variants.length > 1 && (
         <div className="choose">
           <label htmlFor="variant">Variant</label>
@@ -31,36 +32,14 @@ export function ComponentPage({ slug, files }: { slug: string; files: RegistryFi
           </select>
         </div>
       )}
-      <Editor key={entry.name === 'WebButton' ? entry.name : name} item={getPreset(name)} />
-      <h2>Install with npm</h2>
-      <div className="line">
-        <code>npm i @mushe/clicky</code>
-        <CopyButton className="plain">Copy</CopyButton>
-      </div>
+      <Editor method={method} key={entry.name === 'WebButton' ? entry.name : name} item={item} />
+      <h2>Usage</h2>
       <p>
-        Import the stylesheet once. {entry.usage} Sound is opt-in.{' '}
+        {entry.usage} Sound is opt-in.{' '}
         {entry.name === 'PushButton'
           ? 'Set variant to power, emergency, pad, transport, bell, shutter, gamepad, gel, sensor, eject, ignition, home, pop, horn, pcb, floppy, doorbell, call, hangup or crt.'
           : ''}
       </p>
-      <h2>Install with shadcn</h2>
-      <p>
-        In a project configured for shadcn, run the command below. The CLI adds the component and its
-        shared audio and CSS files. Use your configured components alias in the example and omit the
-        package stylesheet import.
-      </p>
-      {[cli, example].map((v, i) => (
-        <div key={v} className="line">
-          <code>{v}</code>
-          <CopyButton
-            className="plain"
-            label={i ? 'Copy local import' : 'Copy shadcn command'}
-            value={v}
-          >
-            Copy
-          </CopyButton>
-        </div>
-      ))}
       <h2 id="source">Source code</h2>
       <p>Save the three files in the same directory. Keep the MIT license notices with the source.</p>
       {files.map((file) => (
