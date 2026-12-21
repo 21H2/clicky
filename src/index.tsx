@@ -281,28 +281,39 @@ function Press({
   useEffect(() => () => clearTimeout(timer.current), [])
   const active = useRef(false)
   const sounded = useRef(false)
-  const accent = typeof p.children === 'string' && p.children.length ? p.children.charCodeAt(0) % 9 : 4
-  const pitch = kind === 'key' || kind === 'gamepad' ? 0.81 + accent * 0.05 : 1
+  const voice =
+    kind !== 'key'
+      ? kind
+      : sculpted
+        ? 'sculpted'
+        : p.children === '↵' || p.children === 'Enter'
+          ? 'returnKey'
+          : p.children === '⌘'
+            ? 'commandKey'
+            : 'key'
+  const travel = p.travel === 'deep' ? 0.86 : p.travel === 'short' ? 1.12 : 1
+  const started = useRef(0)
   function down() {
     if (p.disabled || active.current) return
     active.current = true
     sounded.current = true
-    if (p.sound) play(kind, pitch)
+    started.current = performance.now()
+    if (p.sound) play(voice, travel)
   }
   function up() {
     if (!active.current) return
     active.current = false
     if (!p.sound || p.disabled) return
-    if (['pcb', 'call', 'hangup'].includes(kind)) play('lift', 1.06, 0.65)
-    else if (['horn', 'floppy', 'doorbell', 'crt'].includes(kind))
-      play('spring', kind === 'crt' ? 0.77 : 1.14, 0.73)
-    else if (kind === 'arcade' || kind === 'emergency' || kind === 'transport' || kind === 'ignition')
-      play('spring', kind === 'emergency' ? 0.71 : 1, 0.8)
-    else if (kind === 'pop') play('pop', 1.55, 0.6)
-    else if (kind === 'home' || kind === 'sensor' || kind === 'eject')
-      play('lift', kind === 'sensor' ? 1.36 : 0.7, 0.5)
-    else if (kind === 'key' || kind === 'power' || kind === 'gamepad')
-      play('lift', pitch, kind === 'key' ? 0.77 : 0.45)
+    const force = performance.now() - started.current > 260 ? 0.79 : 0.62
+    if (kind === 'key') play(sculpted || voice === 'returnKey' ? 'capUp' : 'lift', travel, force)
+    else if (kind === 'pop') play('unpop', 1, force)
+    else if (kind === 'gel' || kind === 'gamepad' || kind === 'home') play('domeUp', 1, force)
+    else if (kind === 'pcb' || kind === 'sensor' || kind === 'power') play('micro', 1, force * 0.7)
+    else if (kind === 'arcade' || kind === 'transport' || kind === 'floppy') play('spring', travel, force)
+    else if (kind === 'horn' || kind === 'emergency' || kind === 'crt' || kind === 'ignition')
+      play('plunger', travel, force)
+    else if (kind === 'eject' || kind === 'doorbell' || kind === 'call' || kind === 'hangup')
+      play('lift', 1, force * 0.55)
   }
   return (
     <button
@@ -328,7 +339,7 @@ function Press({
         if (e.key === ' ' || e.key === 'Enter') up()
       }}
       onClick={() => {
-        if (!sounded.current && p.sound) play(kind, pitch)
+        if (!sounded.current && p.sound) play(voice, travel)
         sounded.current = false
         clearTimeout(timer.current)
         setPressed(true)
@@ -405,7 +416,7 @@ function Switch({
   const checked = p.checked ?? on
   function commit(next: boolean) {
     if (p.disabled || next === checked) return
-    if (p.sound) play(kind, checked ? 0.79 : 1.1, checked ? 0.82 : 1)
+    if (p.sound) play(next ? kind : `${kind}Off`)
     setOn(next)
     p.onChange?.(next)
   }
@@ -478,14 +489,25 @@ function Range({
   const snap = (v: number) => Math.round(clamp(v) / step) * step
   const [internal, setInternal] = useState(p.defaultValue ?? 50)
   const value = snap(p.value ?? internal)
-  const lastTick = useRef(0)
+  const lastTick = useRef(-Infinity)
   const drag = useRef<{ id: number; x: number; y: number; value: number } | null>(null)
   function change(n: number) {
     const v = snap(n)
     if (v === value || p.disabled) return
-    if (p.sound && (kind === 'flaps' || performance.now() - lastTick.current > (dial ? 48 : 76))) {
-      play(finish === 'studio' ? kind : finish, 0.86 + v * 0.003, v % 10 === 0 ? 0.85 : 0.56)
-      lastTick.current = performance.now()
+    const now = performance.now()
+    const end = v === 0 || v === 100
+    const elapsed = now - lastTick.current
+    if (p.sound && (step > 1 || end || elapsed >= (dial ? 37 : 49))) {
+      const speed = Math.min(1, Math.abs(v - value) / 14 + 24 / Math.max(24, elapsed))
+      const gain = step > 1 ? 0.89 : 0.55 + speed * 0.32
+      // Continuous rails land against a bumper. Stepped controls already have a catch.
+      if (end && !dial && step === 1) play('stop', 1, 0.85)
+      else {
+        const tick = finish === 'studio' ? kind : finish
+        const pitch = finish === 'volume' ? 2 ** ((v - 50) / 100) : v > value ? 1.03 : 0.94
+        play(tick, pitch, gain)
+      }
+      lastTick.current = now
     }
     setInternal(v)
     p.onChange?.(v)
@@ -524,7 +546,7 @@ function Range({
         e.currentTarget.setPointerCapture(e.pointerId)
         drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, value }
         if (!dial) move(e)
-        else if (p.sound) play(finish === 'studio' ? 'dial' : finish, 0.75, 0.75)
+        else if (p.sound) play('micro', 1, 0.43)
       }}
       onPointerMove={move}
       onLostPointerCapture={() => (drag.current = null)}
@@ -598,19 +620,19 @@ export function HoldPower(p: HoldPowerProps) {
   }, [p.disabled])
   function begin() {
     if (p.disabled || timer.current !== undefined) return
-    if (p.sound) play('power', 0.74)
+    if (p.sound) play('plunger')
     setHolding(true)
     timer.current = setTimeout(() => {
       const current = latest.current
       if (current.disabled) return
       const next = !(current.checked ?? on)
       setOn(next)
-      if (current.sound) play('boot', next ? 1 : 0.68)
+      if (current.sound) play(next ? 'boot' : 'shutdown')
       current.onChange?.(next)
     }, ms)
   }
   function release() {
-    if (timer.current !== undefined && p.sound) play('spring', 0.78, 0.65)
+    if (timer.current !== undefined && p.sound) play('spring', 1, 0.56)
     cancel()
   }
   return (
@@ -655,6 +677,11 @@ export type CassetteProps = ControlProps & {
 export function Cassette(p: CassetteProps) {
   const [mode, select] = useState<CassetteMode>(p.defaultValue ?? 'stop')
   const current = p.value ?? mode
+  const motor = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => {
+    if (!p.sound || p.disabled) motor.current?.()
+    return () => motor.current?.()
+  }, [p.sound, p.disabled])
   return (
     <span {...base(p, 'ck-tape', '#f1e9ce')} role="group">
       {(['rewind', 'play', 'stop', 'pause'] as const).map((m, i) => (
@@ -666,7 +693,8 @@ export function Cassette(p: CassetteProps) {
           aria-pressed={current === m}
           onClick={() => {
             if (m === current) return
-            if (p.sound) play('tape', 0.8 + i * 0.096)
+            motor.current?.()
+            if (p.sound) motor.current = play(m === 'play' ? 'tape' : m === 'stop' ? 'tapeStop' : m)
             select(m)
             p.onChange?.(m)
           }}
@@ -715,7 +743,7 @@ export function PointStick(p: PointStickProps) {
         const dx = e.clientX - initial.x,
           dy = e.clientY - initial.y
         if (!moved.current && Math.hypot(dx, dy) < 3) return
-        if (!moved.current && p.sound) play('stick', 0.88)
+        if (!moved.current && p.sound) play('tilt')
         moved.current = true
         const radius = e.currentTarget.offsetWidth * 0.28
         move(dx / radius, dy / radius)
@@ -732,7 +760,7 @@ export function PointStick(p: PointStickProps) {
         if (Object.hasOwn(directions, e.key)) {
           e.preventDefault()
           moved.current = true
-          if (!e.repeat && p.sound) play('stick')
+          if (!e.repeat && p.sound) play('tilt')
           const [x, y] = directions[e.key]
           move(x, y)
         }
@@ -742,7 +770,7 @@ export function PointStick(p: PointStickProps) {
       }}
       onClick={(e) => {
         if (e.detail && moved.current) return
-        if (p.sound) play('stick', 1.23)
+        if (p.sound) play('stick')
         p.onPress?.()
       }}
     >
@@ -762,12 +790,12 @@ export function ClickWheel(p: ClickWheelProps) {
   const value = clamp(p.value ?? internal)
   const start = useRef<{ angle: number; level: number; id: number } | null>(null)
   const moved = useRef(false)
-  const tick = useRef(0)
+  const tick = useRef(-Infinity)
   function change(n: number) {
     const v = clamp(n)
     if (v === value || p.disabled) return
     if (p.sound && performance.now() - tick.current > 38) {
-      play('wheel', 0.91 + v * 0.002)
+      play('wheel', 1, v % 10 === 0 ? 1 : 0.76)
       tick.current = performance.now()
     }
     set(v)
@@ -843,7 +871,7 @@ export function ClickWheel(p: ClickWheelProps) {
           }}
           onClick={(e) => {
             if (e.detail && moved.current) return
-            if (p.sound) play('home', 0.85 + i * 0.08)
+            if (p.sound) play(action)
             p.onAction?.(action)
           }}
         >
@@ -968,18 +996,6 @@ export const WebButton = forwardRef<HTMLButtonElement, WebButtonProps>(function 
       { duration: bounce ? 440 : fluid ? 360 : 210, easing: 'ease-out' },
     )
   }
-  const voice = {
-    prism: 'key',
-    trace: 'dial',
-    'liquid-glass': 'sensor',
-    magnetic: 'stick',
-    aqua: 'gel',
-    graphite: 'plunger',
-    chrome: 'eject',
-    jelly: 'pop',
-    console: 'micro',
-    candy: 'arcade',
-  } as const
   return (
     <button
       {...props}
@@ -1039,7 +1055,7 @@ export const WebButton = forwardRef<HTMLButtonElement, WebButtonProps>(function 
             { duration: 650, easing: 'cubic-bezier(.17,.63,.35,1)' },
           )
         }
-        if (sound) play(voice[variant], 1, 0.74)
+        if (sound) play(variant, 1, 0.89)
         onClick?.(e)
       }}
     >

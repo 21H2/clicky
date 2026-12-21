@@ -4,7 +4,7 @@
 [![CI](https://github.com/21H2/clicky/actions/workflows/ci.yml/badge.svg)](https://github.com/21H2/clicky/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/21H2/clicky/blob/main/LICENSE)
 
-Give a React interface the travel of a mechanical key, the snap of a phone switch or the resistance of a cockpit lever. **17 components, 61 presets** and optional Web Audio sounds. Each sound is synthesized on interaction. No samples, animation runtime or network requests in the library.
+Give a React interface the travel of a mechanical key, the snap of a phone switch or the resistance of a cockpit lever. **17 components, 61 presets** and optional Web Audio sounds. The [sound check](https://clicky.umesh.lol/#sound-check) lets you hear the difference between a key bottoming out, a shutter snapping and a desk bell ringing. Clicky synthesizes 74 sounds on demand. No samples, animation runtime or network requests in the library.
 
 [Try the gallery](https://clicky.umesh.lol/controls/) · [Explore the source](https://clicky.umesh.lol/components/silent-switch/) · [npm](https://www.npmjs.com/package/@mushe/clicky)
 

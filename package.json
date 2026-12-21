@@ -1,6 +1,6 @@
 {
   "name": "@mushe/clicky",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Tactile React components inspired by physical hardware, with optional mechanical sounds.",
   "type": "module",
   "files": [

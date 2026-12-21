@@ -1,4 +1,5 @@
 import Footer from './footer'
+import { silence } from '../src/audio'
 import githubMark from './github.svg'
 import { useEffect, useState } from 'react'
 import Downloads from './downloads'
@@ -253,7 +254,7 @@ function SoundCheck({ sound, toggle }: { sound: boolean; toggle: () => void }) {
                   'Eject',
                   'Ignition',
                   'Bubble',
-                  'Flight',
+                  'Sculpted key',
                   'Throttle',
                   'Flaps',
                 ][i]
@@ -300,6 +301,7 @@ export function App({ path, files = [] }: { path: string; files?: RegistryFile[]
     else if (offline) window.scrollTo(0, 0)
   }, [page, home])
   const toggle = () => {
+    if (sound) silence()
     try {
       localStorage.setItem('clicky-sound', sound ? 'off' : 'on')
     } catch {}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Rebuilt the Web Audio engine with 74 synthesized sounds. Each WebButton finish has its own sound, from Prism’s pixel chime to Liquid Glass’s droplet and ringing rim.
+- Added distinct switch directions, key releases, cassette actions and slider stops. Repeated hits vary in timing, contact and resonance.
+- Smoothed rapid presses and made the gallery mute control fade out active sounds. The React API is unchanged and sound remains opt-in.
+
 ## 0.4.0
 
 - Added WebButton with ten individually browsable finishes, a live label editor, optional sound and native form support. Prism includes the original Clicky Pixel typeface.

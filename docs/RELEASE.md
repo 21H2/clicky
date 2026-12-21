@@ -32,7 +32,7 @@ The release scan checks source, generated bundles, local archives and all reacha
 4. Keep the private Clicky Blob store linked to production only. The hosting integration provides server-side access. Preserve `download-totals.json` across releases. It holds counts, the coverage start, and salted receipt hashes pruned on the next write after expiry. No raw addresses are saved. The function checks the current ETag before writing and retries conflicts. A failed write can miss a download. File delivery continues independently.
 5. Confirm `curl -fsS https://clicky.umesh.lol/api/downloads` returns `count = npm + website + shadcn`. The edge caches the total for one minute and the header refreshes every five minutes. Use HEAD or a prefetch for production checks to avoid changing totals. Verify CLI installs against the local preview.
 
-## Publish 0.4.0
+## Publish 0.4.1
 
 Before cutting a tag, confirm the changelog, ensure CI has passed and check for uncommitted changes. The first Git checkout began with the local source snapshot. No earlier history was available for the initial audit.
 
@@ -42,14 +42,14 @@ With separate approval for publishing and production deployment, verify scope pe
 npm login
 npm whoami
 npm view @mushe/clicky version
-npm publish ./public/mushe-clicky-0.4.0.tgz --access public
+npm publish ./public/mushe-clicky-0.4.1.tgz --access public
 npx vercel deploy --cwd website --prod
-npm view @mushe/clicky@0.4.0 version dist.integrity
+npm view @mushe/clicky@0.4.1 version dist.integrity
 curl -fsS https://clicky.umesh.lol/sitemap.xml
 curl -fsS https://clicky.umesh.lol/r/registry.json
 ```
 
-Complete npm's interactive verification. Confirm the prior npm version before the publish step. If 0.4.0 already exists, bump the version and rebuild. For rollback, restore the last working Vercel deployment, point the npm latest tag to the last good version if necessary and release a corrected patch. Preserve published versions.
+Complete npm's interactive verification. Confirm the prior npm version before the publish step. If 0.4.1 already exists, bump the version and rebuild. For rollback, restore the last working Vercel deployment, point the npm latest tag to the last good version if necessary and release a corrected patch. Preserve published versions.
 
 ## Search verification
 

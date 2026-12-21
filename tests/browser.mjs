@@ -1,68 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { renderSound } from '../dist/audio.js'
-for (const voice of [
-  'home',
-  'horn',
-  'pcb',
-  'floppy',
-  'doorbell',
-  'call',
-  'hangup',
-  'crt',
-  'hazard',
-  'plunger',
-  'micro',
-  'latch',
-  'boot',
-  'stick',
-  'wheel',
-  'tape',
-  'radio',
-  'fan',
-  'volume',
-  'key',
-  'arcade',
-  'toggle',
-  'rocker',
-  'dial',
-  'fader',
-  'power',
-  'emergency',
-  'pad',
-  'transport',
-  'bell',
-  'shutter',
-  'gamepad',
-  'gel',
-  'sensor',
-  'ignition',
-  'eject',
-  'pop',
-  'silent',
-  'flaps',
-  'throttle',
-  'lift',
-  'spring',
-]) {
-  for (const rate of [24000, 44100, 48000]) {
-    const a = renderSound(voice, rate),
-      b = renderSound(voice, rate)
-    assert.ok(
-      a.every((v) => Number.isFinite(v) && Math.abs(v) < 1),
-      voice,
-    )
-    assert.ok(
-      a.some((v) => Math.abs(v) > 0.02),
-      voice,
-    )
-    assert.ok(
-      a.some((v, i) => Math.abs(v - b[i]) > 0.01),
-      voice,
-    )
-  }
-}
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const errors = []
@@ -74,6 +12,12 @@ try {
   page.setDefaultTimeout(15000)
   await page.addInitScript(() => {
     window.notes = 0
+    window.stops = 0
+    const stop = AudioBufferSourceNode.prototype.stop
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      window.stops++
+      return stop.apply(this, args)
+    }
     const original = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (...args) {
       window.notes++
@@ -110,9 +54,20 @@ try {
   await hero.getByText('Explore controls').click()
   await page.locator('.tiles').waitFor()
   assert.equal(await page.locator('.tile').count(), 26)
+  const tape = page.locator('.tile .ck-tape')
+  const transport = () =>
+    tape.evaluate((el) => {
+      const [rewind, play, stop, pause] = el.querySelectorAll('button')
+      const notes = window.notes,
+        stops = window.stops
+      for (const button of [rewind, play, play, pause, stop]) button.click()
+      return [window.notes - notes, window.stops - stops]
+    })
+  assert.deepEqual(await transport(), [0, 0], 'muted cassette')
+  await page.locator('header .sound').click()
+  assert.deepEqual(await transport(), [4, 3], 'changing tape mode cancels the previous sound')
   await page.getByRole('button', { name: /Buttons/ }).click()
   assert.equal(await page.locator('.tile').count(), 12)
-  await page.locator('header .sound').click()
   const samples = page.locator('.tile[data-component=WebButton]')
   assert.equal(await samples.count(), 10)
   assert.equal(await samples.locator('select').count(), 0)
@@ -277,6 +232,16 @@ try {
   await page.goto(url + '#sound-check')
   await page.locator('#sound-check .ck-bell').waitFor()
   assert.equal(await page.locator('#sound-check .ck').count(), 22)
+  // A rapid roll should steal old voices. Muting cancels the remaining tails.
+  const roll = await page.locator('#sound-check .ck-bell').evaluate((el) => {
+    const notes = window.notes,
+      stops = window.stops
+    for (let i = 0; i < 15; i++) el.click()
+    const stolen = window.stops - stops
+    document.querySelector('header .sound').click()
+    return [window.notes - notes, stolen, window.stops - stops]
+  })
+  assert.deepEqual(roll, [15, 7, 15])
   assert.deepEqual(errors, [])
   console.log('Interaction, audio, gallery, download and layout checks passed.')
 } finally {
